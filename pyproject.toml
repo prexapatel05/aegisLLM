@@ -1,0 +1,96 @@
+[project]
+name = "aegis-llm"
+version = "0.1.0"
+description = "Self-hosted, OpenAI-compatible LLM gateway: failover, rate limits, semantic cache, PII masking."
+readme = "README.md"
+requires-python = ">=3.12"
+license = { text = "MIT" }
+dependencies = [
+    "fastapi>=0.115",
+    "uvicorn[standard]>=0.32",
+    "uvloop>=0.21; sys_platform != 'win32'",
+    "httpx[http2]>=0.28",
+    "pydantic>=2.9",
+    "pydantic-settings>=2.6",
+    "orjson>=3.10",
+    "redis>=5.2",
+    "asyncpg>=0.30",
+    "pgvector>=0.3.6",
+    "numpy>=1.26",
+    "fastembed>=0.4",
+    "prometheus-client>=0.21",
+    "pyyaml>=6.0",
+    "anyio>=4.6",
+    "alembic>=1.14",
+    "sqlalchemy[asyncio]>=2.0",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=8.3",
+    "pytest-asyncio>=0.24",
+    "respx>=0.22",
+    "fakeredis[lua]>=2.26",
+    "testcontainers[postgres,redis]>=4.8",
+    "openai>=1.55",
+    "ruff>=0.8",
+    "mypy>=1.13",
+    "types-PyYAML>=6.0",
+]
+
+[project.scripts]
+aegis-worker = "aegis_worker.main:main"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = [
+    "src/aegis_common",
+    "src/aegis_gateway",
+    "src/aegis_worker",
+    "src/mock_provider",
+]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+testpaths = ["tests"]
+markers = [
+    "docker: needs Docker (Testcontainers Postgres/Redis); skipped when Docker is unavailable",
+    "compat: starts live mock provider + gateway servers on local ports",
+]
+filterwarnings = ["ignore::DeprecationWarning:testcontainers.*"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "UP", "B", "ASYNC", "SIM", "RUF"]
+ignore = ["RUF001", "RUF002", "RUF003"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["ASYNC", "B011"]
+"benchmarks/**" = ["ASYNC"]
+
+[tool.mypy]
+python_version = "3.12"
+mypy_path = "src"
+packages = ["aegis_gateway", "aegis_common"]
+strict = true
+warn_unreachable = true
+
+[[tool.mypy.overrides]]
+module = [
+    "fastembed.*",
+    "pgvector.*",
+    "asyncpg.*",
+    "fakeredis.*",
+    "testcontainers.*",
+    "respx.*",
+    "uvloop.*",
+]
+ignore_missing_imports = true

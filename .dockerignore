@@ -1,0 +1,15 @@
+.venv
+.git
+.env
+**/__pycache__
+.mypy_cache
+.ruff_cache
+.pytest_cache
+tests
+benchmarks
+docs
+**/node_modules
+models
+# the dashboard is built only by deploy/render/Dockerfile (and its own Dockerfile)
+dashboard/dist
+dashboard/.env.dev

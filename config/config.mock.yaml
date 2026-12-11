@@ -1,0 +1,17 @@
+# Local mock provider chain, used by docker compose by default, by tests and by
+# every benchmark. One mock server exposes two independent "providers" under
+# different path prefixes so faults can be injected into the primary only.
+providers:
+  - name: mock-primary
+    base_url: http://mock:9000/primary/v1
+    api_key_env: MOCK_API_KEY
+    models:
+      aegis-fast: mock-small
+      aegis-smart: mock-large
+
+  - name: mock-backup
+    base_url: http://mock:9000/backup/v1
+    api_key_env: MOCK_API_KEY
+    models:
+      aegis-fast: mock-small
+      aegis-smart: mock-large

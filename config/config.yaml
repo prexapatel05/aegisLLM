@@ -1,0 +1,21 @@
+# Real provider chain. Order = failover order (Groq first, then Gemini).
+# Swapping a model is a config change, not code.
+# Model names checked against each provider's /models list on 2026-12-21; they
+# change often (Groq retired the Llama 3.x models). Re-check before a demo.
+providers:
+  - name: groq
+    base_url: https://api.groq.com/openai/v1
+    api_key_env: GROQ_API_KEY
+    # gpt-oss models reason before answering: the reasoning tokens count as
+    # completion tokens, so they use the daily token budget faster.
+    models:
+      aegis-fast: openai/gpt-oss-20b
+      aegis-smart: openai/gpt-oss-120b
+
+  - name: gemini
+    # Gemini's OpenAI-compatible endpoint
+    base_url: https://generativelanguage.googleapis.com/v1beta/openai
+    api_key_env: GEMINI_API_KEY
+    models:
+      aegis-fast: gemini-2.5-flash-lite
+      aegis-smart: gemini-2.5-flash
