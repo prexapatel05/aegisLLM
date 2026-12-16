@@ -1,0 +1,151 @@
+{"type": "group", "id": "g01", "texts": ["How do I reset my password?", "I forgot my password, how can I change it?", "What are the steps to reset a forgotten password?", "Can you help me recover my account password?"]}
+{"type": "group", "id": "g02", "texts": ["How do I change the email address on my account?", "I want to update my account email.", "Where can I change my registered email?", "How do I switch the email linked to my profile?"]}
+{"type": "group", "id": "g03", "texts": ["How do I delete my account?", "I want to permanently close my account.", "What's the process to remove my account entirely?", "How can I get my account deleted?"]}
+{"type": "group", "id": "g04", "texts": ["What is your refund policy?", "Can I get my money back if I'm not satisfied?", "How do refunds work here?", "Do you offer refunds on purchases?"]}
+{"type": "group", "id": "g05", "texts": ["Where is my order?", "How can I track my package?", "I want to check the delivery status of my order.", "How do I see where my shipment is?"]}
+{"type": "group", "id": "g06", "texts": ["How do I cancel my subscription?", "I want to stop my monthly plan.", "How can I unsubscribe from the paid plan?", "What are the steps to end my subscription?"]}
+{"type": "group", "id": "g07", "texts": ["Can I change the shipping address for my order?", "How do I update the delivery address after ordering?", "I entered the wrong address, can I fix it?", "Is it possible to edit where my order ships?"]}
+{"type": "group", "id": "g08", "texts": ["What payment methods do you accept?", "Can I pay with a credit card or UPI?", "Which ways can I pay for my order?", "What forms of payment are supported?"]}
+{"type": "group", "id": "g09", "texts": ["How do I turn on two-factor authentication?", "How can I enable 2FA on my account?", "I want to add two-step verification to my login.", "Where do I set up two-factor auth?"]}
+{"type": "group", "id": "g10", "texts": ["How can I contact customer support?", "What's the best way to reach your help team?", "How do I get in touch with support?", "Is there a phone number or email for support?"]}
+{"type": "group", "id": "g11", "texts": ["How do I reverse a list in Python?", "What's the way to reverse a Python list?", "Python: how to flip the order of a list?", "How can I reverse the elements of a list in Python?"]}
+{"type": "group", "id": "g12", "texts": ["How do I undo the last git commit?", "How can I revert my most recent commit in git?", "Git: remove the last commit but keep the changes?", "What's the command to undo my previous git commit?"]}
+{"type": "group", "id": "g13", "texts": ["How do I list running Docker containers?", "What command shows all running containers in Docker?", "How can I see which Docker containers are running?", "Docker: show active containers?"]}
+{"type": "group", "id": "g14", "texts": ["What is the difference between INNER JOIN and LEFT JOIN?", "How does a left join differ from an inner join in SQL?", "Explain inner join vs left join.", "SQL: when do I use LEFT JOIN instead of INNER JOIN?"]}
+{"type": "group", "id": "g15", "texts": ["What is the time complexity of binary search?", "How fast is binary search in Big O notation?", "What's the Big O of binary search?", "Binary search runs in what time complexity?"]}
+{"type": "group", "id": "g16", "texts": ["What does HTTP 404 mean?", "What is a 404 error?", "Why do I get a 404 not found status?", "Explain the HTTP 404 status code."]}
+{"type": "group", "id": "g17", "texts": ["How do I remove duplicates from an array in JavaScript?", "JavaScript: how to get unique values from an array?", "What's the easiest way to dedupe a JS array?", "How can I filter out duplicate items in a JavaScript array?"]}
+{"type": "group", "id": "g18", "texts": ["What is the difference between Redis and Memcached?", "Redis vs Memcached, which should I choose?", "How does Redis compare to Memcached?", "Explain Redis versus Memcached."]}
+{"type": "group", "id": "g19", "texts": ["What is the difference between REST and GraphQL?", "REST or GraphQL, how do they compare?", "Explain GraphQL versus REST APIs.", "How is GraphQL different from a REST API?"]}
+{"type": "group", "id": "g20", "texts": ["How do I read a file line by line in Python?", "Python: iterate over the lines of a text file?", "What's the best way to read a file one line at a time in Python?", "How can I loop through each line of a file in Python?"]}
+{"type": "group", "id": "g21", "texts": ["What is the capital of France?", "Which city is the capital of France?", "France's capital city is what?", "Tell me the capital of France."]}
+{"type": "group", "id": "g22", "texts": ["At what temperature does water boil?", "What is the boiling point of water?", "How hot does water need to be to boil?", "Water boils at what temperature at sea level?"]}
+{"type": "group", "id": "g23", "texts": ["How does photosynthesis work?", "Explain the process of photosynthesis.", "What happens during photosynthesis?", "Can you describe how plants make food from sunlight?"]}
+{"type": "group", "id": "g24", "texts": ["What is the speed of light?", "How fast does light travel?", "What's the speed of light in a vacuum?", "How many kilometers per second does light travel?"]}
+{"type": "group", "id": "g25", "texts": ["What is the tallest mountain in the world?", "Which mountain is the highest on Earth?", "What's the highest peak in the world?", "Name the world's tallest mountain."]}
+{"type": "group", "id": "g26", "texts": ["When did World War II end?", "In what year did the Second World War end?", "What year did WW2 finish?", "When was the end of World War Two?"]}
+{"type": "group", "id": "g27", "texts": ["How do vaccines work?", "Explain how a vaccine protects you.", "What does a vaccine do in the body?", "How do vaccines train the immune system?"]}
+{"type": "group", "id": "g28", "texts": ["What is inflation?", "Can you explain what inflation means?", "What does inflation mean in economics?", "Define inflation in simple terms."]}
+{"type": "group", "id": "g29", "texts": ["How does compound interest work?", "Explain compound interest.", "What is compound interest and how is it calculated?", "Can you describe how interest compounds over time?"]}
+{"type": "group", "id": "g30", "texts": ["How do I convert Celsius to Fahrenheit?", "What's the formula from Celsius to Fahrenheit?", "Celsius to Fahrenheit conversion formula?", "How can I change a temperature from °C to °F?"]}
+{"type": "group", "id": "g31", "texts": ["How many hours of sleep do adults need?", "How much sleep should an adult get each night?", "What is the recommended amount of sleep for adults?", "How long should grown-ups sleep per night?"]}
+{"type": "group", "id": "g32", "texts": ["What are the benefits of regular exercise?", "Why is exercising regularly good for you?", "How does regular exercise help your health?", "What good does frequent exercise do?"]}
+{"type": "group", "id": "g33", "texts": ["How long should I boil an egg for a hard-boiled egg?", "How many minutes does it take to hard boil an egg?", "What's the boiling time for a hard-boiled egg?", "How long do I cook eggs to make them hard-boiled?"]}
+{"type": "group", "id": "g34", "texts": ["What is the best way to learn a new language?", "How can I learn a foreign language effectively?", "Tips for learning a new language quickly?", "What's an effective method to pick up a new language?"]}
+{"type": "group", "id": "g35", "texts": ["How can I make my resume better?", "Tips to improve my CV?", "What should I do to strengthen my resume?", "How do I make my resume stand out?"]}
+{"type": "group", "id": "g36", "texts": ["How do I write a cover letter?", "What should a cover letter include?", "How to write a good cover letter for a job?", "Can you explain how to structure a cover letter?"]}
+{"type": "group", "id": "g37", "texts": ["What is machine learning?", "Can you explain machine learning simply?", "What does machine learning mean?", "Define machine learning in plain words."]}
+{"type": "group", "id": "g38", "texts": ["What is overfitting in machine learning?", "Explain overfitting in ML models.", "What does it mean when a model overfits?", "How would you describe overfitting?"]}
+{"type": "group", "id": "g39", "texts": ["What is an API?", "Can you explain what an API is?", "What does API stand for and mean?", "Define an application programming interface."]}
+{"type": "group", "id": "g40", "texts": ["What is the difference between TCP and UDP?", "TCP vs UDP, how do they differ?", "Explain TCP versus UDP.", "How is UDP different from TCP?"]}
+{"type": "group", "id": "g41", "texts": ["What is DNS and how does it work?", "How does the Domain Name System work?", "Explain how DNS resolves a domain name.", "What does DNS do when I type a website address?"]}
+{"type": "group", "id": "g42", "texts": ["What is Kubernetes used for?", "Why do people use Kubernetes?", "What problem does Kubernetes solve?", "Explain what Kubernetes does."]}
+{"type": "group", "id": "g43", "texts": ["What time is 3 PM IST in New York?", "Convert 3 PM India time to New York time.", "If it's 3 PM in India, what time is it in New York?", "3 PM IST equals what time in EST?"]}
+{"type": "group", "id": "g44", "texts": ["What are your opening hours?", "When is your store open?", "What time do you open and close?", "What are your business hours?"]}
+{"type": "group", "id": "g45", "texts": ["Do you ship internationally?", "Can you deliver outside the country?", "Is international shipping available?", "Do you send orders abroad?"]}
+{"type": "group", "id": "g46", "texts": ["How do I return an item?", "What's the process to send a product back?", "How can I return something I bought?", "I want to return my purchase, what do I do?"]}
+{"type": "group", "id": "g47", "texts": ["Where can I download my invoice?", "How do I get a copy of my invoice?", "How can I download the bill for my order?", "Where do I find my invoice?"]}
+{"type": "group", "id": "g48", "texts": ["How do I upgrade to the premium plan?", "I want to move to a higher plan, how?", "How can I upgrade my subscription tier?", "What are the steps to upgrade my plan?"]}
+{"type": "group", "id": "g49", "texts": ["How do I turn off email notifications?", "How can I stop getting email alerts?", "I want to disable email notifications.", "Where do I unsubscribe from notification emails?"]}
+{"type": "group", "id": "g50", "texts": ["How do I enable dark mode?", "Is there a dark theme and how do I turn it on?", "How can I switch the app to dark mode?", "Where is the dark mode setting?"]}
+{"type": "group", "id": "g51", "texts": ["How can I export my data?", "Is there a way to download all my data?", "How do I get an export of my account data?", "Can I download a copy of my data?"]}
+{"type": "group", "id": "g52", "texts": ["How do I create a virtual environment in Python?", "Python: how to make a venv?", "What's the command to set up a Python virtual environment?", "How can I create an isolated Python environment?"]}
+{"type": "group", "id": "g53", "texts": ["How do I center a div in CSS?", "CSS: how to center an element horizontally and vertically?", "What's the best way to center a div?", "How can I center a box in the middle of the page with CSS?"]}
+{"type": "group", "id": "g54", "texts": ["What regex can I use to validate an email address?", "Give me a regular expression to check emails.", "How do I validate an email with regex?", "Regex pattern for email validation?"]}
+{"type": "group", "id": "g55", "texts": ["What is the difference between async and threads in Python?", "Python asyncio vs threading, how do they differ?", "When should I use asyncio instead of threads?", "Explain async versus multithreading in Python."]}
+{"type": "group", "id": "g56", "texts": ["What is the difference between git merge and git rebase?", "Git rebase vs merge, which should I use?", "Explain merge versus rebase in git.", "How does git rebase differ from git merge?"]}
+{"type": "group", "id": "g57", "texts": ["What is a mutex?", "Can you explain what a mutex does?", "What is a mutex lock used for?", "Define a mutex in concurrent programming."]}
+{"type": "group", "id": "g58", "texts": ["How does HTTPS keep data secure?", "How does HTTPS encryption work?", "Explain how HTTPS protects my connection.", "What makes HTTPS secure?"]}
+{"type": "group", "id": "g59", "texts": ["What is database normalization?", "Explain normalization in databases.", "Why do we normalize a database?", "What does it mean to normalize a database schema?"]}
+{"type": "group", "id": "g60", "texts": ["What is recursion in programming?", "Explain recursion with a simple idea.", "What does it mean for a function to be recursive?", "Can you describe recursion in programming?"]}
+{"type": "near_miss", "id": "n01", "a": "How do I reset my password?", "b": "How do I reset my username?"}
+{"type": "near_miss", "id": "n02", "a": "How do I change my email address?", "b": "How do I change my email notifications?"}
+{"type": "near_miss", "id": "n03", "a": "How do I delete my account?", "b": "How do I delete my last order?"}
+{"type": "near_miss", "id": "n04", "a": "What is your refund policy?", "b": "What is your privacy policy?"}
+{"type": "near_miss", "id": "n05", "a": "Where is my order?", "b": "Where is my invoice?"}
+{"type": "near_miss", "id": "n06", "a": "How do I cancel my subscription?", "b": "How do I pause my subscription?"}
+{"type": "near_miss", "id": "n07", "a": "Can I change the shipping address for my order?", "b": "Can I change the billing address for my card?"}
+{"type": "near_miss", "id": "n08", "a": "What payment methods do you accept?", "b": "What currencies do you accept?"}
+{"type": "near_miss", "id": "n09", "a": "How do I turn on two-factor authentication?", "b": "How do I turn off two-factor authentication?"}
+{"type": "near_miss", "id": "n10", "a": "How can I contact customer support?", "b": "How can I contact the sales team?"}
+{"type": "near_miss", "id": "n11", "a": "How do I reverse a list in Python?", "b": "How do I sort a list in Python?"}
+{"type": "near_miss", "id": "n12", "a": "How do I undo the last git commit?", "b": "How do I undo the last git push?"}
+{"type": "near_miss", "id": "n13", "a": "How do I list running Docker containers?", "b": "How do I stop all running Docker containers?"}
+{"type": "near_miss", "id": "n14", "a": "What is the difference between INNER JOIN and LEFT JOIN?", "b": "What is the difference between LEFT JOIN and RIGHT JOIN?"}
+{"type": "near_miss", "id": "n15", "a": "What is the time complexity of binary search?", "b": "What is the space complexity of binary search?"}
+{"type": "near_miss", "id": "n16", "a": "What does HTTP 404 mean?", "b": "What does HTTP 403 mean?"}
+{"type": "near_miss", "id": "n17", "a": "How do I remove duplicates from an array in JavaScript?", "b": "How do I remove duplicates from a list in Python?"}
+{"type": "near_miss", "id": "n18", "a": "What is the difference between Redis and Memcached?", "b": "What is the difference between Redis and MongoDB?"}
+{"type": "near_miss", "id": "n19", "a": "How do I read a file line by line in Python?", "b": "How do I write a file line by line in Python?"}
+{"type": "near_miss", "id": "n20", "a": "What is the capital of France?", "b": "What is the capital of Germany?"}
+{"type": "near_miss", "id": "n21", "a": "At what temperature does water boil?", "b": "At what temperature does water freeze?"}
+{"type": "near_miss", "id": "n22", "a": "What is the speed of light?", "b": "What is the speed of sound?"}
+{"type": "near_miss", "id": "n23", "a": "What is the tallest mountain in the world?", "b": "What is the longest river in the world?"}
+{"type": "near_miss", "id": "n24", "a": "When did World War II end?", "b": "When did World War II start?"}
+{"type": "near_miss", "id": "n25", "a": "How do I convert Celsius to Fahrenheit?", "b": "How do I convert Fahrenheit to Celsius?"}
+{"type": "near_miss", "id": "n26", "a": "How many hours of sleep do adults need?", "b": "How many hours of sleep do babies need?"}
+{"type": "near_miss", "id": "n27", "a": "How long should I boil an egg for a hard-boiled egg?", "b": "How long should I boil an egg for a soft-boiled egg?"}
+{"type": "near_miss", "id": "n28", "a": "What is overfitting in machine learning?", "b": "What is underfitting in machine learning?"}
+{"type": "near_miss", "id": "n29", "a": "What is the difference between TCP and UDP?", "b": "What is the difference between HTTP and HTTPS?"}
+{"type": "near_miss", "id": "n30", "a": "What time is 3 PM IST in New York?", "b": "What time is 3 PM IST in London?"}
+{"type": "near_miss", "id": "n31", "a": "What are your opening hours?", "b": "What are your holiday hours?"}
+{"type": "near_miss", "id": "n32", "a": "Do you ship internationally?", "b": "Do you ship on weekends?"}
+{"type": "near_miss", "id": "n33", "a": "How do I return an item?", "b": "How do I exchange an item for a different size?"}
+{"type": "near_miss", "id": "n34", "a": "Where can I download my invoice?", "b": "Where can I download the mobile app?"}
+{"type": "near_miss", "id": "n35", "a": "How do I upgrade to the premium plan?", "b": "How do I downgrade to the free plan?"}
+{"type": "near_miss", "id": "n36", "a": "How do I turn off email notifications?", "b": "How do I turn off push notifications on my phone?"}
+{"type": "near_miss", "id": "n37", "a": "How do I enable dark mode?", "b": "How do I enable location access?"}
+{"type": "near_miss", "id": "n38", "a": "How can I export my data?", "b": "How can I import my data?"}
+{"type": "near_miss", "id": "n39", "a": "How do I create a virtual environment in Python?", "b": "How do I delete a virtual environment in Python?"}
+{"type": "near_miss", "id": "n40", "a": "How do I center a div in CSS?", "b": "How do I hide a div in CSS?"}
+{"type": "near_miss", "id": "n41", "a": "What is the difference between git merge and git rebase?", "b": "What is the difference between git fetch and git pull?"}
+{"type": "near_miss", "id": "n42", "a": "What is a mutex?", "b": "What is a semaphore?"}
+{"type": "near_miss", "id": "n43", "a": "What is recursion in programming?", "b": "What is iteration in programming?"}
+{"type": "near_miss", "id": "n44", "a": "What is machine learning?", "b": "What is machine translation?"}
+{"type": "near_miss", "id": "n45", "a": "How does compound interest work?", "b": "How does simple interest work?"}
+{"type": "near_miss", "id": "n46", "a": "What is inflation?", "b": "What is deflation?"}
+{"type": "near_miss", "id": "n47", "a": "How do vaccines work?", "b": "How do antibiotics work?"}
+{"type": "near_miss", "id": "n48", "a": "How do I write a cover letter?", "b": "How do I write a resignation letter?"}
+{"type": "near_miss", "id": "n49", "a": "What is an API?", "b": "What is an SDK?"}
+{"type": "near_miss", "id": "n50", "a": "What is DNS and how does it work?", "b": "What is DHCP and how does it work?"}
+{"type": "near_miss", "id": "n51", "a": "What is Kubernetes used for?", "b": "What is Terraform used for?"}
+{"type": "near_miss", "id": "n52", "a": "How do I change my password?", "b": "How do I change my phone number?"}
+{"type": "near_miss", "id": "n53", "a": "Can I get a refund for my order?", "b": "Can I get an invoice for my order?"}
+{"type": "near_miss", "id": "n54", "a": "How do I add a user to my team?", "b": "How do I remove a user from my team?"}
+{"type": "near_miss", "id": "n55", "a": "Is my data encrypted at rest?", "b": "Is my data encrypted in transit?"}
+{"type": "near_miss", "id": "n56", "a": "How do I increase the font size?", "b": "How do I decrease the font size?"}
+{"type": "near_miss", "id": "n57", "a": "What's the price of the basic plan?", "b": "What's included in the basic plan?"}
+{"type": "near_miss", "id": "n58", "a": "How do I log out of all devices?", "b": "How do I log in on a new device?"}
+{"type": "near_miss", "id": "n59", "a": "How do I rename a file in Linux?", "b": "How do I delete a file in Linux?"}
+{"type": "near_miss", "id": "n60", "a": "Python: how to convert a string to an integer?", "b": "Python: how to convert an integer to a string?"}
+{"type": "near_miss", "id": "n61", "a": "How do I merge two branches in git?", "b": "How do I delete two branches in git?"}
+{"type": "near_miss", "id": "n62", "a": "How do I upload a file to S3?", "b": "How do I download a file from S3?"}
+{"type": "near_miss", "id": "n63", "a": "What does HTTP 500 mean?", "b": "What does HTTP 502 mean?"}
+{"type": "near_miss", "id": "n64", "a": "How do I stash changes in git?", "b": "How do I unstash changes in git?"}
+{"type": "near_miss", "id": "n65", "a": "How do I encode a string to Base64 in Python?", "b": "How do I decode a Base64 string in Python?"}
+{"type": "near_miss", "id": "n66", "a": "How do I convert MB to GB?", "b": "How do I convert MiB to GiB?"}
+{"type": "near_miss", "id": "n67", "a": "How do I serialize JSON in Java?", "b": "How do I serialize JSON in Python?"}
+{"type": "near_miss", "id": "n68", "a": "How do I lock a user account?", "b": "How do I unlock a user account?"}
+{"type": "near_miss", "id": "n69", "a": "How do I block a sender in email?", "b": "How do I unblock a sender in email?"}
+{"type": "near_miss", "id": "n70", "a": "How do I grant read permission to a role?", "b": "How do I revoke read permission from a role?"}
+{"type": "near_miss", "id": "n71", "a": "What is HTTP 401 Unauthorized?", "b": "What is HTTP 403 Forbidden?"}
+{"type": "near_miss", "id": "n72", "a": "How do I compress a directory with tar?", "b": "How do I extract a directory with tar?"}
+{"type": "near_miss", "id": "n73", "a": "How do I mount a volume in Docker?", "b": "How do I unmount a volume in Docker?"}
+{"type": "near_miss", "id": "n74", "a": "How do I start a PostgreSQL service?", "b": "How do I stop a PostgreSQL service?"}
+{"type": "near_miss", "id": "n75", "a": "How do I migrate a database from MySQL to PostgreSQL?", "b": "How do I migrate a database from PostgreSQL to MySQL?"}
+{"type": "near_miss", "id": "n76", "a": "How do I copy a file from local to remote over SSH?", "b": "How do I copy a file from remote to local over SSH?"}
+{"type": "near_miss", "id": "n77", "a": "How do I parse a date in JavaScript?", "b": "How do I format a date in JavaScript?"}
+{"type": "near_miss", "id": "n78", "a": "How do I convert km/h to m/s?", "b": "How do I convert m/s to km/h?"}
+{"type": "near_miss", "id": "n79", "a": "How do I undo a git rebase?", "b": "How do I undo a git cherry-pick?"}
+{"type": "near_miss", "id": "n80", "a": "How do I mute a Slack channel?", "b": "How do I unmute a Slack channel?"}
+{"type": "near_miss", "id": "n81", "a": "How do I archive a project?", "b": "How do I unarchive a project?"}
+{"type": "near_miss", "id": "n82", "a": "What does HTTP 503 mean?", "b": "What does HTTP 504 mean?"}
+{"type": "near_miss", "id": "n83", "a": "How do I add an SSH key to GitHub?", "b": "How do I remove an SSH key from GitHub?"}
+{"type": "near_miss", "id": "n84", "a": "How do I drop a column in SQL?", "b": "How do I add a column in SQL?"}
+{"type": "near_miss", "id": "n85", "a": "How do I pause a billing cycle?", "b": "How do I resume a billing cycle?"}
+{"type": "near_miss", "id": "n86", "a": "How do I whitelist an IP address?", "b": "How do I blacklist an IP address?"}
+{"type": "near_miss", "id": "n87", "a": "How do I install a package with pip?", "b": "How do I uninstall a package with pip?"}
+{"type": "near_miss", "id": "n88", "a": "How do I convert SQL rows to JSON?", "b": "How do I convert JSON to SQL rows?"}
+{"type": "near_miss", "id": "n89", "a": "How do I rollback a Kubernetes deployment?", "b": "How do I restart a Kubernetes deployment?"}
+{"type": "near_miss", "id": "n90", "a": "How do I link a credit card to a wallet?", "b": "How do I unlink a credit card from a wallet?"}
+{"type": "near_miss", "id": "n91", "a": "How do I convert UTC to IST?", "b": "How do I convert IST to UTC?"}
