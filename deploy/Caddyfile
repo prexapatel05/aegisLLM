@@ -1,0 +1,34 @@
+# Production TLS front for the Oracle VM (Plan A). Caddy gets Let's Encrypt
+# certificates automatically. Only ports 80 and 443 are open on the VM.
+{
+	email {$ACME_EMAIL}
+}
+
+{$DUCKDNS_DOMAIN}.duckdns.org {
+	# `route` keeps the order below. Without it Caddy sorts directives itself
+	# (handle before handle_path before respond), and the catch-all would win.
+	route {
+		# never expose the mock provider's fault switches or raw metrics publicly
+		@internal path /admin/mode* /actuator/prometheus
+		respond @internal 404
+
+		# Grafana, read-only anonymous viewers (admin login still needs the password)
+		handle_path /grafana* {
+			encode zstd gzip
+			reverse_proxy grafana:3000
+		}
+
+		# admin console (its own login; the app uses relative URLs, so a prefix works)
+		redir /console /console/
+		handle_path /console/* {
+			reverse_proxy dashboard:3001 {
+				flush_interval -1 # playground streams
+			}
+		}
+
+		# the gateway; no compression, so SSE chunks are not held back
+		reverse_proxy nginx:80 {
+			flush_interval -1
+		}
+	}
+}

@@ -1,0 +1,56 @@
+# Production overlay for the Oracle Always Free ARM VM:
+#
+#   docker compose -f deploy/docker-compose.yml -f deploy/docker-compose.prod.yml \
+#       --env-file .env up -d
+#
+# Uses the multi-arch image from GHCR instead of building on the VM, puts Caddy (TLS)
+# in front, and stops publishing internal ports.
+# TODO before day 13: set AEGIS_IMAGE, AEGIS_DASHBOARD_IMAGE, DUCKDNS_DOMAIN, ACME_EMAIL,
+#                     GF_SECURITY_ADMIN_PASSWORD, AEGIS_ADMIN_TOKEN and
+#                     DASHBOARD_SESSION_SECRET in .env
+
+services:
+  gateway-1:
+    build: !reset null
+  gateway-2:
+    build: !reset null
+  worker:
+    build: !reset null
+  migrate:
+    build: !reset null
+  mock:
+    build: !reset null
+    ports: !reset []
+
+  nginx:
+    ports: !reset []
+
+  prometheus:
+    ports: !reset []
+
+  grafana:
+    ports: !reset []
+    environment:
+      GF_SERVER_ROOT_URL: https://${DUCKDNS_DOMAIN}.duckdns.org/grafana/
+      GF_SERVER_SERVE_FROM_SUB_PATH: "false"
+
+  dashboard:
+    build: !reset null
+    ports: !reset []
+    environment:
+      COOKIE_SECURE: "true" # served over HTTPS by Caddy at /console/
+
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    ports: ["80:80", "443:443"]
+    environment:
+      DUCKDNS_DOMAIN: ${DUCKDNS_DOMAIN}
+      ACME_EMAIL: ${ACME_EMAIL}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+    depends_on: [nginx, grafana, dashboard]
+
+volumes:
+  caddy_data:
