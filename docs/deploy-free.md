@@ -142,12 +142,15 @@ Without the token, `/actuator/prometheus` answers 404 to everyone else.
 From your PC, with the demo key from step 3:
 
 ```powershell
-curl.exe https://<name>.onrender.com/v1/chat/completions -H "Authorization: Bearer <demo key>" -H "Content-Type: application/json" -d '{\"model\":\"aegis-fast\",\"messages\":[{\"role\":\"user\",\"content\":\"Say hi\"}],\"temperature\":0}'
+$body = '{"model":"aegis-fast","messages":[{"role":"user","content":"Say hi in five words"}],"temperature":0}'
+$r = Invoke-WebRequest -UseBasicParsing -Method Post -Uri https://<name>.onrender.com/v1/chat/completions -ContentType 'application/json' -Headers @{ Authorization = 'Bearer <demo key>' } -Body $body
+"cache: $($r.Headers['x-aegis-cache'])"; ($r.Content | ConvertFrom-Json).choices[0].message.content
 ```
 
-Run it twice: the second answer has the header `x-aegis-cache: HIT-EXACT`
-(`curl.exe -i` shows headers). Usage appears in the console's Overview within
-a few seconds, metrics in Grafana within a couple of minutes.
+(PowerShell mangles JSON quotes passed to `curl.exe`, hence `Invoke-WebRequest`.)
+Run it twice: the second answer says `cache: HIT-EXACT`. Usage appears in the
+console's Overview within a few seconds, metrics in Grafana within a couple of
+minutes.
 
 ## If something goes wrong
 
