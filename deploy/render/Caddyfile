@@ -1,0 +1,37 @@
+# Front of the single-container image. Render terminates HTTPS and forwards
+# plain HTTP to $PORT, so Caddy only routes here (no certificates).
+{
+	admin off
+	auto_https off
+	persist_config off
+}
+
+:{$PORT:10000} {
+	# `route` keeps the order below (see deploy/Caddyfile)
+	route {
+		# metrics only with the scrape token (Grafana Cloud's Metrics Endpoint)
+		@metrics {
+			path /actuator/prometheus
+			header Authorization "Bearer {$AEGIS_METRICS_TOKEN}"
+		}
+		handle @metrics {
+			reverse_proxy 127.0.0.1:8080
+		}
+
+		# the admin API is for the console only (it talks to 127.0.0.1:8080 directly)
+		@internal path /admin* /actuator/prometheus
+		respond @internal 404
+
+		redir /console /console/
+		handle_path /console/* {
+			reverse_proxy 127.0.0.1:3001 {
+				flush_interval -1 # playground streams
+			}
+		}
+
+		# the gateway; no compression, so SSE chunks are not held back
+		reverse_proxy 127.0.0.1:8080 {
+			flush_interval -1
+		}
+	}
+}

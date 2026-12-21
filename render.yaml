@@ -1,0 +1,43 @@
+# Render Blueprint: free hosting without a card (see docs/deploy-free.md).
+# Render: New > Blueprint > pick this repo. Postgres is on Neon (Render's free
+# Postgres is deleted after 30 days); metrics go to Grafana Cloud.
+services:
+  - type: web
+    runtime: docker
+    name: aegis
+    plan: free
+    region: singapore             # keep it next to your Neon region
+    dockerfilePath: ./deploy/render/Dockerfile
+    dockerContext: .
+    healthCheckPath: /actuator/health/liveness   # touches neither Redis nor Postgres
+    autoDeploy: true
+    envVars:
+      - key: AEGIS_REDIS_URL
+        fromService:
+          type: keyvalue
+          name: aegis-redis
+          property: connectionString
+      # asked once when the Blueprint is created; change later under Environment
+      - key: AEGIS_DATABASE_URL   # Neon *direct* connection string (pooling off)
+        sync: false
+      - key: GROQ_API_KEY
+        sync: false
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: AEGIS_ADMIN_TOKEN
+        sync: false
+      - key: AEGIS_CACHE_SIG_KEY
+        sync: false
+      - key: DASHBOARD_SESSION_SECRET
+        sync: false
+      - key: AEGIS_METRICS_TOKEN  # bearer token Grafana Cloud scrapes with
+        sync: false
+
+  - type: keyvalue
+    name: aegis-redis
+    plan: free                    # 25 MB, in-memory only (lost on restart)
+    region: singapore
+    ipAllowList: []               # reachable only from Render services
+    # only keys with a TTL (caches, rate-limit buckets) may be evicted; the usage
+    # stream and breaker state never are
+    maxmemoryPolicy: volatile-lru
