@@ -85,6 +85,7 @@ jobs:
 
   image:
     runs-on: ubuntu-latest
+    timeout-minutes: 45   # a stuck emulated build fails instead of running for hours
     needs: [lint, test, dashboard]
     strategy:
       matrix:

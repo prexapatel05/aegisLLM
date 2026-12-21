@@ -3,7 +3,7 @@
 # server, and Caddy in front of both on Render's $PORT. Build context: repo root.
 #   docker build -f deploy/render/Dockerfile -t aegis-render .
 
-FROM node:22-bookworm-slim AS console
+FROM --platform=$BUILDPLATFORM node:22-bookworm-slim AS console
 WORKDIR /app
 COPY dashboard/package.json dashboard/package-lock.json ./
 RUN npm ci --no-audit --no-fund

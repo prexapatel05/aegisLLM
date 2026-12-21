@@ -1,5 +1,7 @@
 # Build the React app, then run only the zero-dependency Node server + static files.
-FROM node:22-alpine AS build
+# The build stage makes platform-independent JS/CSS, so it always runs natively:
+# npm under QEMU arm64 emulation crashes ("Illegal instruction").
+FROM --platform=$BUILDPLATFORM node:22-alpine AS build
 WORKDIR /app
 COPY package.json package-lock.json ./
 RUN npm ci --no-audit --no-fund
