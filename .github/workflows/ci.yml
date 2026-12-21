@@ -103,6 +103,9 @@ jobs:
           registry: ghcr.io
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
+      # image names must be lowercase; the repository name may not be (aegisLLM)
+      - name: Image name
+        run: echo "IMAGE=ghcr.io/${GITHUB_REPOSITORY,,}${{ matrix.suffix }}" >> "$GITHUB_ENV"
       - name: Build (multi-arch; push on main)
         uses: docker/build-push-action@v6
         with:
@@ -111,7 +114,7 @@ jobs:
           platforms: ${{ matrix.platforms }}
           push: ${{ github.ref == 'refs/heads/main' }}
           tags: |
-            ghcr.io/${{ github.repository }}${{ matrix.suffix }}:latest
-            ghcr.io/${{ github.repository }}${{ matrix.suffix }}:${{ github.sha }}
+            ${{ env.IMAGE }}:latest
+            ${{ env.IMAGE }}:${{ github.sha }}
           cache-from: type=gha,scope=img${{ matrix.suffix }}
           cache-to: type=gha,mode=max,scope=img${{ matrix.suffix }}
