@@ -104,3 +104,31 @@ def test_usage_event_stream_roundtrip() -> None:
     fields = ev.to_stream_fields()
     assert all(isinstance(v, str) for v in fields.values())
     assert UsageEvent.from_stream_fields(fields) == ev
+
+
+def test_provider_params_are_defaults_the_client_can_override() -> None:
+    from aegis_common.settings import GatewayConfig
+    from aegis_gateway.routing.providers import load_providers
+
+    cfg = GatewayConfig.model_validate(
+        {
+            "providers": [
+                {
+                    "name": "groq",
+                    "base_url": "http://x/v1",
+                    "api_key_env": "K",
+                    "models": {"aegis-fast": "gpt-oss-20b"},
+                    "params": {"reasoning_effort": "low", "include_reasoning": False},
+                },
+                {"name": "other", "base_url": "http://y/v1", "api_key_env": "K", "models": {}},
+            ]
+        }
+    )
+    groq, other = load_providers(cfg, {"K": "k"})
+    body = {"messages": [], "model": "aegis-fast", "reasoning_effort": "high"}
+    payload = groq.payload(body, model="gpt-oss-20b", stream=False)
+    assert payload["reasoning_effort"] == "high"  # the client's own value wins
+    assert payload["include_reasoning"] is False  # provider default fills the gap
+    assert payload["model"] == "gpt-oss-20b"  # gateway fields win over both
+    # params are per provider: a failover target does not get Groq's fields
+    assert "include_reasoning" not in other.payload(body, model="m", stream=False)

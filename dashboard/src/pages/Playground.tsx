@@ -147,7 +147,7 @@ export function Playground() {
             </label>
             <label>
               Max tokens
-              <input name="max_tokens" type="number" min={1} max={8192} defaultValue={256} />
+              <input name="max_tokens" type="number" min={1} max={8192} defaultValue={2048} />
             </label>
             <label className="check">
               <input name="stream" type="checkbox" defaultChecked /> Stream

@@ -6,11 +6,16 @@ providers:
   - name: groq
     base_url: https://api.groq.com/openai/v1
     api_key_env: GROQ_API_KEY
-    # gpt-oss models reason before answering: the reasoning tokens count as
-    # completion tokens, so they use the daily token budget faster.
     models:
       aegis-fast: openai/gpt-oss-20b
       aegis-smart: openai/gpt-oss-120b
+    # gpt-oss reasons before answering, and those tokens count against max_tokens
+    # and the daily budget. "low" cut them from ~100 to ~6 per answer (measured
+    # 2026-12-22), so answers finish ("stop") and can be cached; include_reasoning
+    # false drops the reasoning text from responses. A client may override both.
+    params:
+      reasoning_effort: low
+      include_reasoning: false
 
   - name: gemini
     # Gemini's OpenAI-compatible endpoint

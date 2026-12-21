@@ -26,6 +26,7 @@ class Provider:
     api_key: str
     models: dict[str, str]  # alias -> real model name
     extra_headers: dict[str, str] = field(default_factory=dict)
+    params: dict[str, Any] = field(default_factory=dict)  # body defaults (config.yaml)
 
     @property
     def chat_url(self) -> str:
@@ -38,6 +39,10 @@ class Provider:
             "Accept": "text/event-stream, application/json",
             **self.extra_headers,
         }
+
+    def payload(self, body: dict[str, Any], **fields: Any) -> dict[str, Any]:
+        """Upstream request body: provider defaults < client body < gateway fields."""
+        return {**self.params, **body, **fields}
 
     def real_model(self, requested: str) -> str | None:
         """Alias -> real name; a real model name of this provider passes through."""
@@ -59,7 +64,9 @@ def load_providers(cfg: GatewayConfig, env: dict[str, str] | None = None) -> lis
                 extra={"provider": p.name, "env": p.api_key_env},
             )
             continue
-        providers.append(Provider(p.name, p.base_url, key, dict(p.models), dict(p.extra_headers)))
+        providers.append(
+            Provider(p.name, p.base_url, key, dict(p.models), dict(p.extra_headers), dict(p.params))
+        )
     if not providers:
         log.error("no upstream providers configured; every request will fail with 503")
     return providers

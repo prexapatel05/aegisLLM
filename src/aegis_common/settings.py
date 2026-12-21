@@ -5,6 +5,7 @@ from __future__ import annotations
 import socket
 from functools import lru_cache
 from pathlib import Path
+from typing import Any
 
 import yaml
 from pydantic import BaseModel, Field
@@ -112,6 +113,9 @@ class ProviderConfig(BaseModel):
     # virtual model alias (aegis-fast / aegis-smart) -> provider's real model name
     models: dict[str, str]
     extra_headers: dict[str, str] = Field(default_factory=dict)
+    # default request-body fields for this provider (e.g. reasoning_effort); a
+    # field the client sent itself wins
+    params: dict[str, Any] = Field(default_factory=dict)
 
 
 class GatewayConfig(BaseModel):

@@ -283,13 +283,13 @@ class Router:
 
     async def open_stream(self, body: dict[str, Any], model: str) -> OpenStream:
         async def attempt(provider: Provider, real: str) -> OpenStream:
-            payload = {
-                **body,
-                "model": real,
-                "stream": True,
+            payload = provider.payload(
+                body,
+                model=real,
+                stream=True,
                 # ask for the real token counts in the last frame
-                "stream_options": {**(body.get("stream_options") or {}), "include_usage": True},
-            }
+                stream_options={**(body.get("stream_options") or {}), "include_usage": True},
+            )
             request = self._client.build_request(
                 "POST", provider.chat_url, content=orjson.dumps(payload), headers=provider.headers()
             )
@@ -395,7 +395,7 @@ class Router:
         timeout = httpx.Timeout(self._s.total_timeout_s, connect=self._s.connect_timeout_s)
 
         async def attempt(provider: Provider, real: str) -> CompletionResult:
-            payload = {**body, "model": real, "stream": False}
+            payload = provider.payload(body, model=real, stream=False)
             payload.pop("stream_options", None)
             started = time.perf_counter()
             try:
