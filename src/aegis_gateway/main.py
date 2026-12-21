@@ -290,8 +290,11 @@ def create_app(settings: Settings | None = None, overrides: Overrides | None = N
         except Exception:
             checks["redis"] = "DOWN"
         if st.pg_pool is not None:
+            # with no idle connections kept (serverless Postgres), the check may have
+            # to open a TLS connection or wake the database first: allow for that
+            pg_timeout = 5.0 if st.settings.pg_pool_min_size == 0 else 0.5
             try:
-                await asyncio.wait_for(st.pg_pool.fetchval("SELECT 1"), 0.5)
+                await asyncio.wait_for(st.pg_pool.fetchval("SELECT 1"), pg_timeout)
                 checks["postgres"] = "UP"
             except Exception:
                 checks["postgres"] = "DOWN"
