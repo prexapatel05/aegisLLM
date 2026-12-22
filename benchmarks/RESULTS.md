@@ -1,7 +1,7 @@
 # Benchmark results
 
 Every number on the resume comes from this file, and every number in this file
-comes from a script in `/benchmarks` that anyone can re-run. `[X]` = not measured yet.
+comes from a script in `/benchmarks` that anyone can re-run.
 
 ## Machine
 
@@ -84,9 +84,33 @@ pairs (n61-n91) were added afterwards; the
 95 % confidence (rule of three), so the claim is "0 wrong hits on 91 adversarial
 pairs", not "< 1 %".
 
-Latency through the gateway (`--gateway` mode): hit p50 [X] ms vs miss p50 [X] ms;
-tokens saved [X].
+Latency through the gateway (`--gateway` mode, real Groq `openai/gpt-oss-20b`, run
+2026-12-22 08:18 UTC, raw output in `benchmarks/cache_eval/results_gateway.md`). Whole
+answers, not streamed, one request at a time, from the laptop:
+
+| result | n | p50 | p95 |
+| --- | --- | --- | --- |
+| miss (answered by Groq) | 20 | 1,359 ms | 3,355 ms |
+| exact hit | 60 | 3.9 ms | 8.1 ms |
+| semantic hit | 23 | 15.8 ms | 52.1 ms |
+
+Hits cost no provider tokens: 65,716 tokens were served from the cache against 15,901
+spent on misses. That ratio comes from the test's design (each question repeated 3 times,
+and only rephrasings the offline sweep predicts as hits), so it is not a saving to expect
+from real traffic. The home connection dropped during the run: 5 tries reached no provider
+and were asked again after a pause; they are not in the table.
 
 ## Real providers (context only, not load-tested)
 
-Groq / Gemini time to first token, measured on [date], N = [X] requests: [X] ms / [X] ms.
+Time to first token, calling each provider directly from the laptop
+(`benchmarks/provider_ttft.py`, 2026-12-22, one short streaming question at a time):
+
+| provider | model | n | p50 | min | max |
+| --- | --- | --- | --- | --- | --- |
+| Groq | `openai/gpt-oss-20b` | 10 | 741 ms | 437 ms | 1,080 ms |
+| Gemini | `gemini-3.5-flash-lite` | 9 | 1,138 ms | 613 ms | 5,885 ms |
+| Gemini | `gemini-2.5-flash` | 8 | 1,871 ms | 659 ms | 8,494 ms |
+
+Small samples on free plans over a home connection, so read them as a rough guide. Three
+Gemini requests got a 429 (free limit) and are left out. The two providers were measured a
+few minutes apart.

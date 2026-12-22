@@ -16,9 +16,11 @@ Pick the threshold with the best hit rate where the false-positive rate is <= 1 
   uv run python benchmarks/cache_eval/run_eval.py --thresholds 0.85 0.88 0.90 0.93 0.95
 
 Gateway mode measures hit vs miss latency and tokens saved through a running stack
-(semantic cache on):
+(semantic cache on). Use a new tenant, so the cache starts empty. Only the misses call
+the provider (one per group), because free plans allow few requests per day.
+On Windows use 127.0.0.1: Docker's "localhost" relay adds ~40 ms to every POST.
 
-  uv run python benchmarks/cache_eval/run_eval.py --gateway http://localhost:8080 \
+  uv run python benchmarks/cache_eval/run_eval.py --gateway http://127.0.0.1:8080 \
       --key ak_live_...
 """
 
@@ -180,33 +182,89 @@ def offline(args: argparse.Namespace) -> str:
     return "\n".join(lines) + "\n"
 
 
+def predicted_hits(groups: list[dict[str, Any]], model: str, threshold: float) -> list[list[str]]:
+    """Per group, the rephrasings the offline sweep serves from the cache.
+
+    Gateway mode asks only these: the hit RATE is measured offline, and every other
+    rephrasing would spend a provider call without adding a hit to time.
+    """
+    A = embed_all([g["texts"][0] for g in groups], model)
+    v = HitVerifier("eval-key")
+    out = []
+    for gi, g in enumerate(groups):
+        anchor = v.signature(prep(g["texts"][0]))
+        sims = embed_all(g["texts"][1:], model) @ A[gi]
+        out.append(
+            [
+                t
+                for t, sim in zip(g["texts"][1:], sims, strict=True)
+                if sim >= threshold and v.reject_reason(anchor, v.signature(prep(t))) is None
+            ]
+        )
+    return out
+
+
 def gateway(args: argparse.Namespace) -> str:
     import httpx
 
-    groups, _ = load(Path(args.dataset))
+    all_groups, _ = load(Path(args.dataset))
+    step = max(1, len(all_groups) // args.groups)
+    groups = all_groups[::step][: args.groups]  # spread over the whole set
+    rephrased = predicted_hits(groups, args.model, args.hit_threshold)
     hdr = {"Authorization": f"Bearer {args.key}"}
     lat: dict[str, list[float]] = {"MISS": [], "HIT-EXACT": [], "HIT-SEMANTIC": []}
-    saved = 0
+    spent = saved = unexpected = failed = 0
+
     with httpx.Client(base_url=args.gateway, headers=hdr, timeout=60) as c:
-        for g in groups:
-            for i, text in enumerate(g["texts"]):
-                body = {
-                    "model": args.alias,
-                    "temperature": 0,
-                    "messages": [{"role": "user", "content": text}],
-                }
-                t0 = time.perf_counter()
-                r = c.post("/v1/chat/completions", json=body)
-                ms = (time.perf_counter() - t0) * 1000
-                r.raise_for_status()
-                result = r.headers.get("x-aegis-cache", "?")
+
+        def ask(text: str) -> tuple[str, float, int]:
+            body = {
+                "model": args.alias,
+                "temperature": 0,
+                "messages": [{"role": "user", "content": text}],
+            }
+            t0 = time.perf_counter()
+            r = c.post("/v1/chat/completions", json=body)
+            ms = (time.perf_counter() - t0) * 1000
+            if r.status_code >= 500:  # no provider answered: nothing to time
+                return "FAILED", ms, 0
+            r.raise_for_status()
+            tokens = int((r.json().get("usage") or {}).get("total_tokens", 0))
+            return r.headers.get("x-aegis-cache", "?"), ms, tokens
+
+        c.get("/v1/models")  # open the connection first, so no sample includes it
+        for g, others in zip(groups, rephrased, strict=True):
+            t0 = time.perf_counter()
+            plan = [(g["texts"][0], "MISS")]
+            plan += [(g["texts"][0], "HIT-EXACT")] * args.repeats
+            plan += [(t, "HIT-SEMANTIC") for t in others]
+            used = 0
+            for text, expected in plan:
+                result, ms, tokens = ask(text)
+                for _ in range(3):
+                    if result != "FAILED":
+                        break
+                    failed += 1
+                    time.sleep(35)  # let the network and the circuit breaker recover
+                    result, ms, tokens = ask(text)
+                if result == "FAILED":
+                    raise SystemExit("the providers cannot be reached; try again later")
                 lat.setdefault(result, []).append(ms)
+                unexpected += result != expected
                 if result.startswith("HIT"):
-                    saved += int(r.json().get("usage", {}).get("total_tokens", 0))
-                if i == 0:
-                    time.sleep(0.3)  # cache writes are async; let the first answer land
+                    saved += tokens
+                else:
+                    used += tokens
+                    time.sleep(0.3)  # cache writes are async; let the answer land
+            spent += used
+            # stay under the provider's tokens-per-minute limit
+            time.sleep(max(0.0, used / args.tpm * 60 - (time.perf_counter() - t0)))
     lines = [
         "# Cache latency through the gateway\n",
+        f"`{args.alias}` at {args.gateway}, run {datetime.now(UTC):%Y-%m-%d %H:%M} UTC. "
+        f"{len(groups)} questions: asked once (miss), {args.repeats} exact repeats each, "
+        "then the rephrasings the offline sweep predicts as hits. Whole answers, not "
+        "streamed, one request at a time.\n",
         "| result | n | p50 ms | p95 ms |",
         "| --- | --- | --- | --- |",
     ]
@@ -214,7 +272,11 @@ def gateway(args: argparse.Namespace) -> str:
         if v:
             p95 = statistics.quantiles(v, n=20)[18] if len(v) >= 20 else max(v)
             lines.append(f"| {k} | {len(v)} | {statistics.median(v):.1f} | {p95:.1f} |")
-    lines.append(f"\nTokens saved by cache hits: {saved}\n")
+    lines.append(f"\nTokens: {spent} spent on misses, {saved} saved by hits.")
+    lines.append(
+        f"Failed tries (no provider reached; waited, then asked again): {failed}. "
+        f"Answers with another cache result than expected: {unexpected}.\n"
+    )
     return "\n".join(lines)
 
 
@@ -229,6 +291,12 @@ def main() -> None:
     ap.add_argument("--gateway", help="base URL of a running gateway (latency mode)")
     ap.add_argument("--key")
     ap.add_argument("--alias", default="aegis-fast")
+    ap.add_argument("--groups", type=int, default=20, help="gateway mode: provider calls made")
+    ap.add_argument("--repeats", type=int, default=3, help="gateway mode: exact repeats each")
+    ap.add_argument("--hit-threshold", type=float, default=0.90, help="the gateway's threshold")
+    ap.add_argument(
+        "--tpm", type=int, default=7000, help="provider tokens per minute to stay under"
+    )
     ap.add_argument("--out", default=str(HERE / "results.md"))
     args = ap.parse_args()
     report = gateway(args) if args.gateway else offline(args)

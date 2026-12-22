@@ -40,8 +40,8 @@ Hosting: free, no card (Render + Neon + Grafana Cloud), step by step in
 `deploy/docker-compose.prod.yml` if you get a VM later.
 
 - [x] Benchmarks 1–3 run and recorded in `benchmarks/RESULTS.md` (2026-12-22)
-- [ ] Optional: the last `[X]` values there (cache hit vs miss latency, Groq / Gemini time
-      to first token), and why throughput drops suddenly above 200 req/s
+- [x] Cache hit vs miss latency and Groq / Gemini time to first token (2026-12-22)
+- [ ] Optional: find out why throughput drops suddenly above 200 req/s
 - [ ] Gemini backup for `aegis-fast`: `gemini-2.5-flash-lite` now answers 404 for new
       users (found 2026-12-22), so failover from Groq ends in an error. Google names
       `gemini-3.5-flash-lite` as the replacement; it answered in a direct test
