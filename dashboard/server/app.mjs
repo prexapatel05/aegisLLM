@@ -317,6 +317,18 @@ export function createHandler(cfg, { fetchImpl = globalThis.fetch } = {}) {
       return send(res, 200, { authenticated: false }, { 'set-cookie': sess.cookie('', 0) });
     }
 
+    // public, for the home page: only whether the gateway process answers. Liveness
+    // does not touch Postgres, so visitors cannot keep a sleeping database awake.
+    if (pathname === '/api/status' && method === 'GET') {
+      const up = await fetchImpl(`${cfg.gatewayUrl}/actuator/health/liveness`, {
+        signal: AbortSignal.timeout(3000),
+      }).then(
+        (r) => r.ok,
+        () => false,
+      );
+      return send(res, 200, { gateway: up ? 'up' : 'down' });
+    }
+
     const authed = sess.valid(parseCookies(req.headers.cookie)[COOKIE]);
     if (pathname === '/api/session' && method === 'GET') {
       return send(res, 200, { authenticated: authed, configured: Boolean(cfg.adminToken) });

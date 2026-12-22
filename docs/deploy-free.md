@@ -113,7 +113,8 @@ CI runs on every push (lint, tests, console, Docker images).
 4. **Apply**. The first build takes about 5 to 10 minutes. When the log shows
    `gateway started`, open `https://<name>.onrender.com/actuator/health`: it
    should say `"status":"UP"` with redis and postgres `UP`.
-5. Open `https://<name>.onrender.com/console/` and sign in with the
+5. `https://<name>.onrender.com/` shows the public home page. Open
+   `https://<name>.onrender.com/console/` and sign in with the
    `AEGIS_ADMIN_TOKEN` you set on Render.
 
 Later pushes to `main` redeploy automatically (`autoDeploy: true`).

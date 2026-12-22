@@ -2,6 +2,9 @@ const compact = new Intl.NumberFormat('en', { notation: 'compact', maximumFracti
 
 export const fmtNum = (n: number | null | undefined) => (n == null ? '—' : compact.format(n));
 
+/** Every digit, for tooltips and tables. */
+export const fmtFull = (n: number) => n.toLocaleString('en');
+
 export const fmtPct = (r: number | null | undefined) =>
   r == null ? '—' : `${(r * 100).toFixed(r >= 0.995 || r === 0 ? 0 : 1)}%`;
 

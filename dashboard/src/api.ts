@@ -59,6 +59,7 @@ export interface Overview {
   source: 'prometheus' | 'gateway' | 'none';
   window: string | null;
   note?: string;
+  total_requests?: number; // since the gateway started; only without Prometheus
   stats: Partial<{
     rps: number | null;
     success_rate: number | null;

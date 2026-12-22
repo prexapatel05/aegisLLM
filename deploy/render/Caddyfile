@@ -30,6 +30,15 @@
 		@internal path /admin*
 		respond @internal 404
 
+		# the public home page at the site's address, with its assets and its API
+		# (same app as /console/, same sign-in). Every other path is the gateway's.
+		@home path / /assets/* /api/*
+		handle @home {
+			reverse_proxy 127.0.0.1:3001 {
+				flush_interval -1 # playground streams
+			}
+		}
+
 		redir /console /console/
 		handle_path /console/* {
 			reverse_proxy 127.0.0.1:3001 {

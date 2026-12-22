@@ -1,4 +1,7 @@
-# Admin console (React + Node)
+# Home page and admin console (React + Node)
+
+One React app with two parts. The **home page** is public: it explains the gateway to
+first-time visitors and needs no sign-in. The **console** is behind the admin token.
 
 A minimal console for operators: live health, usage, key management, and a
 playground that sends real requests through the gateway. Grafana stays the tool
@@ -9,6 +12,7 @@ demo the gateway's behavior.
   browser ──(HttpOnly session cookie)──► dashboard  (Node 22, zero runtime deps)
   React SPA, relative URLs                 │  serves dist/ (built by Vite)
                                            │
+              /api/status (public) ────────┼──► gateway /actuator/health/liveness (up or down only)
               /api/overview ───────────────┼──► Prometheus  /api/v1/query
                                            │      (fallback: one gateway's /actuator/prometheus)
               /api/keys, /api/usage ───────┼──► gateway /admin/*   + Bearer AEGIS_ADMIN_TOKEN
@@ -61,13 +65,18 @@ dashboard/
   server/*.test.mjs    node:test, no extra deps
   src/api.ts           fetch wrapper + response types
   src/hooks.ts         useLoad (load + poll, pauses when hidden)
-  src/components.tsx   Stat, Card, UsageBars (hand-written SVG, no chart library)
-  src/pages/           Overview, Keys, Playground
+  src/components.tsx   Stat, Card, small shared pieces
+  src/DailyBars.tsx    stacked daily bars with tooltip and table view (no chart library)
+  src/pages/           Landing + FollowRequest (public), Overview, Keys, Playground
   src/styles.css       one stylesheet, light and dark from prefers-color-scheme
 ```
 
-No router (tabs use `location.hash`), no state library, no CSS framework, no chart
-library: about 240 kB of JS before gzip, 74 kB after.
+No router (pages use `location.hash`; `#overview`, `#keys` and `#playground` are the
+console, anything else is the home page), no state library, no CSS framework, no chart
+library: about 253 kB of JS before gzip, 79 kB after.
+
+The test numbers on the home page (`src/pages/Landing.tsx`) are copied by hand from
+`benchmarks/RESULTS.md`. Update both together.
 
 ## Running it
 
@@ -85,7 +94,8 @@ npm run dev                                 # terminal 3: Vite on :5173, hot rel
 Or `npm run build && npm run dev:server` and open http://127.0.0.1:3001.
 
 With Docker: the `dashboard` service in `deploy/docker-compose.yml`, at
-http://localhost:3001. In production it sits behind Caddy at `/console/`.
+http://localhost:3001. In production it sits behind Caddy at `/console/`;
+on Render the site's own address (`/`) also opens it, on the home page.
 
 | Env var | Default | Meaning |
 | --- | --- | --- |

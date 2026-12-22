@@ -111,6 +111,17 @@ describe('auth', () => {
   });
 });
 
+describe('public status', () => {
+  test('works signed out and tells nothing but up or down', async () => {
+    upstream.length = 0;
+    const r = await fetch(`${base}/api/status`, { headers: H });
+    assert.equal(r.status, 200);
+    assert.deepEqual(await r.json(), { gateway: 'up' });
+    assert.equal(upstream[0].url, 'http://gw/actuator/health/liveness');
+    assert.equal(upstream[0].init.headers, undefined); // no admin token
+  });
+});
+
 describe('proxy', () => {
   test('admin calls carry the admin token upstream, never to the browser', async () => {
     const { cookie } = await login();

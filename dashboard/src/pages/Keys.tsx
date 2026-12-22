@@ -1,6 +1,7 @@
 import { type FormEvent, useState } from 'react';
 import { api, type CreatedKey, type Key, type KeyUsage } from '../api';
-import { Card, Empty, ErrorNote, Stat, UsageBars } from '../components';
+import { Card, Empty, ErrorNote, Stat } from '../components';
+import { TokenBars } from '../DailyBars';
 import { fmtDate, fmtMs, fmtNum, fmtPct } from '../format';
 import { useLoad } from '../hooks';
 
@@ -226,7 +227,7 @@ function KeyUsagePanel({ k, onClose }: { k: Key; onClose: () => void }) {
           <Stat label="Worst daily p95" value={fmtMs(p95)} />
         </div>
       )}
-      {usage.data && <UsageBars days={usage.data.days} span={days} />}
+      {usage.data && <TokenBars days={usage.data.days} span={days} />}
     </Card>
   );
 }

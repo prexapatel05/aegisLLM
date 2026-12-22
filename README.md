@@ -14,6 +14,7 @@ any OpenAI SDK at it by changing one base URL and you get:
 - **Usage records off the request path**: Redis Streams → worker → Postgres, with
   idempotent inserts, XAUTOCLAIM recovery and a dead-letter stream.
 - **Prometheus metrics + a Grafana dashboard stored as code.**
+- **Public home page** that explains the gateway to first-time visitors.
 - **Admin console** (React + a zero-dependency Node server): live health, usage,
   key management and a streaming playground. See [docs/dashboard.md](docs/dashboard.md).
 
@@ -52,7 +53,7 @@ To use real providers, fill `GROQ_API_KEY` / `GEMINI_API_KEY` in `.env` and set
 | URL | What |
 | --- | --- |
 | http://localhost:8080 | Gateway (through Nginx, 2 replicas) |
-| http://localhost:3001 | Admin console (sign in with `AEGIS_ADMIN_TOKEN`) |
+| http://localhost:3001 | Home page and admin console (sign in with `AEGIS_ADMIN_TOKEN`) |
 | http://localhost:3000 | Grafana dashboard "AegisLLM gateway" |
 | http://localhost:9090 | Prometheus |
 | http://localhost:9000/admin/stats | Mock provider stats and fault switches |
