@@ -9,17 +9,25 @@
 :{$PORT:10000} {
 	# `route` keeps the order below (see deploy/Caddyfile)
 	route {
-		# metrics only with the scrape token (Grafana Cloud's Metrics Endpoint)
+		# metrics only with the scrape token (Grafana Cloud's Metrics Endpoint):
+		# Bearer <token>, or Basic with user "aegis" and the token as password
 		@metrics {
 			path /actuator/prometheus
+			# two values for one header field: either may match
 			header Authorization "Bearer {$AEGIS_METRICS_TOKEN}"
+			header Authorization "Basic {$AEGIS_METRICS_BASIC}"
 		}
 		handle @metrics {
 			reverse_proxy 127.0.0.1:8080
 		}
+		# 401, not 404: scrapers check that the URL asks for credentials
+		handle /actuator/prometheus {
+			header WWW-Authenticate `Basic realm="metrics"`
+			respond "authentication required" 401
+		}
 
 		# the admin API is for the console only (it talks to 127.0.0.1:8080 directly)
-		@internal path /admin* /actuator/prometheus
+		@internal path /admin*
 		respond @internal 404
 
 		redir /console /console/

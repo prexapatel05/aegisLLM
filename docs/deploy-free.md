@@ -1,4 +1,4 @@
-﻿# Free hosting without a card
+# Free hosting without a card
 
 AegisLLM runs for free, with no credit or debit card, on four services. None of
 them has a time limit; they stay free as long as you stay inside the limits below.
@@ -19,7 +19,7 @@ so DuckDNS, Caddy certificates and opening ports are no longer needed.
 | --- | --- |
 | 2 gateway replicas behind Nginx | 1 gateway (free tier has one instance) |
 | separate worker container | the same worker code as background tasks in the gateway (`AEGIS_INPROCESS_WORKER=true`) |
-| Prometheus + Grafana containers | Grafana Cloud scrapes `/actuator/prometheus` with a bearer token |
+| Prometheus + Grafana containers | Grafana Cloud scrapes `/actuator/prometheus` with a login |
 | Caddy (TLS) in front | Render terminates TLS; Caddy inside the container only routes |
 | Postgres container | Neon; the pool closes idle connections after 60 s so Neon can sleep |
 
@@ -81,7 +81,7 @@ CI runs on every push (lint, tests, console, Docker images).
 1. Sign up at https://neon.com with GitHub or Google. No card.
 2. Create a project: Postgres 17, region **AWS Asia Pacific (Singapore)** (or the
    region closest to your Render region, see step 3).
-3. Under the project's compute settings, set autoscaling to **0.25 â€“ 0.25 CU**.
+3. Under the project's compute settings, set autoscaling to **0.25 – 0.25 CU**.
    100 CU-hours at 0.25 CU is 400 awake hours a month; a larger compute uses
    them up faster.
 4. Click **Connect**, switch **Connection pooling off**, and copy the connection
@@ -95,7 +95,7 @@ CI runs on every push (lint, tests, console, Docker images).
 
 1. Sign up at https://render.com with GitHub. Don't add a payment method:
    without one, Render suspends free services instead of billing for overage.
-2. **New â†’ Blueprint**, pick your repository. Render reads `render.yaml` and
+2. **New → Blueprint**, pick your repository. Render reads `render.yaml` and
    shows two resources: the web service `aegis` and the Key Value `aegis-redis`,
    both in Singapore. To use another region, change both `region:` lines in
    `render.yaml` (and pick a nearby Neon region).
@@ -119,23 +119,24 @@ CI runs on every push (lint, tests, console, Docker images).
 Later pushes to `main` redeploy automatically (`autoDeploy: true`).
 
 The admin API (`/admin/*`) is not reachable from outside; create keys in the
-console instead. The public demo key: **Keys â†’ New key**, tenant `demo`,
+console instead. The public demo key: **Keys → New key**, tenant `demo`,
 5 requests per minute, 20,000 tokens per day.
 
 ### 4. Grafana Cloud (metrics and dashboard)
 
 1. Sign up at https://grafana.com (Free; no card). It creates a stack
    `https://<you>.grafana.net`.
-2. In your stack: **Connections â†’ Add new connection â†’ Metrics Endpoint**.
+2. In your stack: **Connections → Add new connection → Metrics Endpoint**.
    - Scrape job URL: `https://<name>.onrender.com/actuator/prometheus`
-   - Authentication: **Bearer**, token: your `AEGIS_METRICS_TOKEN` (without the
-     word `Bearer`)
+   - Authentication: **Basic**, username `aegis`, password: your
+     `AEGIS_METRICS_TOKEN`. (**Bearer** works too: enter only the token, without
+     the word `Bearer`.)
    - Scrape interval: 1 minute. Test the connection, then save.
-3. **Dashboards â†’ New â†’ Import**, upload `deploy/grafana/dashboards/aegis.json`,
+3. **Dashboards → New → Import**, upload `deploy/grafana/dashboards/aegis.json`,
    and pick your Grafana Cloud Prometheus data source
    (`grafanacloud-<you>-prom`) in the **Data source** menu at the top.
 
-Without the token, `/actuator/prometheus` answers 404 to everyone else.
+Without the token, `/actuator/prometheus` answers 401 (login required).
 
 ### 5. Check it end to end
 
@@ -159,5 +160,5 @@ minutes.
 | Deploy fails at `running migrations` | `AEGIS_DATABASE_URL` wrong, or the pooled (`-pooler`) string; use the direct one |
 | `/actuator/health` shows `postgres: DOWN` once, then `UP` | Neon was waking up; normal |
 | Service suspended before month end | a second free web service used up the 750 hours |
-| Grafana Cloud "authentication failed" | token mismatch, or `Bearer ` typed into the token field |
+| Grafana Cloud's Test Connection fails | the token differs from the one in Render, or `Bearer ` was typed into the token field |
 | Console sign-in loops | `DASHBOARD_SESSION_SECRET` changed between instances; set it once in Render |

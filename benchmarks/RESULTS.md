@@ -7,10 +7,10 @@ comes from a script in `/benchmarks` that anyone can re-run. `[X]` = not measure
 
 | | |
 | --- | --- |
-| Host | [X] (CPU model, cores, RAM) |
-| OS / Docker | [X] |
+| Host | AMD Ryzen 5 7530U (6 cores / 12 threads), 16 GB RAM, laptop on mains power |
+| OS / Docker | Windows 11 Home, Docker 29.10.2 (WSL 2: 12 CPUs, 7.2 GiB) |
 | Stack | `deploy/docker-compose.yml`: 2 gateway replicas, Nginx, Redis 7, Postgres 17 + pgvector, mock provider |
-| Date | [X] |
+| Date | 2026-12-22 |
 
 ## 1. Gateway overhead (`benchmarks/k6/overhead.js`)
 
@@ -18,7 +18,14 @@ Mock provider fixed at ~200 ms. Highest sustained rate with p99 overhead < 25 ms
 
 | peak req/s | p50 overhead | p95 overhead | p99 overhead | CPU / replica | memory / replica |
 | --- | --- | --- | --- | --- | --- |
-| [X] | [X] ms | [X] ms | [X] ms | [X] % | [X] MB |
+| **200** | 1.75 ms | 2.49 ms | 4.75 ms | 42 % | 306 MB |
+
+0 of 15,299 requests failed. k6's client-side overhead: p50 5.5 ms, p95 8.3 ms, p99 11.5 ms.
+
+Limit: 300 and 400 req/s both fail on this machine (3.8 % and 8.8 % errors, waits of
+seconds). The drop is sudden, not gradual, and its cause is not investigated yet. An
+earlier 200 req/s run (2026-12-21) was also slow (k6 p50 overhead 0.7 s), so 200 is
+close to the edge here.
 
 Overhead source: `aegis_overhead_seconds` (measured inside the gateway), cross-checked
 with k6 `gateway_overhead_ms` (client side, includes Nginx).
@@ -29,21 +36,28 @@ with k6 `gateway_overhead_ms` (client side, includes Nginx).
 
 | keys | total requests | allowed above limit (target 0) |
 | --- | --- | --- |
-| 20 | [X] | [X] |
+| 20 | 29,174 | **0** |
 
-Full per-key table: `benchmarks/k6/out/ratelimit-race.md`.
+Each 60 RPM key got 119 requests through (at most 120 possible in 60 s from a full
+bucket); the other 26,794 got 429. No other errors.
+
+The script writes the full per-key table to `benchmarks/k6/out/ratelimit-race.md`
+(create the `out` folder first).
 
 ## 3. Chaos and failover (`benchmarks/k6/chaos.js`)
 
 | phase | client success rate | p95 latency |
 | --- | --- | --- |
-| healthy | [X] % | [X] ms |
-| primary 429 | [X] % | [X] ms |
-| primary slow first token | [X] % | [X] ms |
-| recovery | [X] % | [X] ms |
+| healthy | 100 % | 223 ms |
+| primary 429 | 100 % | 248 ms |
+| primary slow first token | 100 % | 225 ms |
+| recovery | 100 % | 275 ms |
 
-Time until the breaker opened: [X] s. Recovery after the fault cleared: [X] s.
-(From `aegis_breaker_state` in Grafana.)
+15,001 of 15,001 streamed requests succeeded at 100 req/s; the slowest took 8.2 s (a
+request that waited out the 8 s first-token timeout before failing over).
+
+Time until the breaker opened: 28 s (gateway log; failover covered the requests until
+then). Recovery after the fault cleared: ~41 s (`aegis_breaker_state`, 5 s resolution).
 
 ## 4. Cache quality (`benchmarks/cache_eval/run_eval.py`)
 
@@ -65,7 +79,7 @@ result is the same without the hand-written antonym list. Chosen: **0.90 with
 re-check**.
 
 Held-out check: the threshold was chosen on the first 60 near-miss pairs. 31 new
-pairs (n61-n91), written afterwards by a different author, were then added; the
+pairs (n61-n91) were added afterwards; the
 0.90 row stayed at 0 wrong hits. With 0 of 91, the true rate is below ~3.3 % at
 95 % confidence (rule of three), so the claim is "0 wrong hits on 91 adversarial
 pairs", not "< 1 %".

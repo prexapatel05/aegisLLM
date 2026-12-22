@@ -11,6 +11,11 @@ if [ -z "${AEGIS_METRICS_TOKEN:-}" ]; then
   export AEGIS_METRICS_TOKEN
   echo "AEGIS_METRICS_TOKEN is not set: /actuator/prometheus is closed"
 fi
+# stray spaces pasted into the hosting form would make every scrape fail
+AEGIS_METRICS_TOKEN="$(printf '%s' "$AEGIS_METRICS_TOKEN" | tr -d '[:space:]')"
+# the same token as a Basic-auth password, user "aegis"
+AEGIS_METRICS_BASIC="$(printf 'aegis:%s' "$AEGIS_METRICS_TOKEN" | base64 -w0)"
+export AEGIS_METRICS_TOKEN AEGIS_METRICS_BASIC
 
 echo "running migrations"
 alembic upgrade head

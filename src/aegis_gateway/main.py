@@ -17,7 +17,8 @@ from typing import Any
 import httpx
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
-from prometheus_client import CONTENT_TYPE_LATEST, generate_latest
+from prometheus_client import generate_latest
+from prometheus_client.exposition import CONTENT_TYPE_PLAIN_0_0_4
 from redis.asyncio import Redis
 from starlette.responses import Response
 
@@ -308,9 +309,11 @@ def create_app(settings: Settings | None = None, overrides: Overrides | None = N
         # must not keep a scale-to-zero database awake
         return JSONResponse({"status": "UP"})
 
-    @app.get("/actuator/prometheus")
+    # HEAD too (some scrapers probe with it), and the classic 0.0.4 text format,
+    # which every scraper parses
+    @app.api_route("/actuator/prometheus", methods=["GET", "HEAD"])
     async def prometheus() -> Response:
-        return Response(generate_latest(), media_type=CONTENT_TYPE_LATEST)
+        return Response(generate_latest(), media_type=CONTENT_TYPE_PLAIN_0_0_4)
 
     return app
 
