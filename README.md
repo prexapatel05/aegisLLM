@@ -1,5 +1,9 @@
 # AegisLLM
 
+**Live:** https://aegis-ww5e.onrender.com
+([API reference](https://aegis-ww5e.onrender.com/docs)). It runs on free hosting, so the
+first request after a quiet spell can take about a minute.
+
 A self-hosted, OpenAI-compatible LLM gateway in Python (FastAPI on asyncio). Point
 any OpenAI SDK at it by changing one base URL and you get:
 

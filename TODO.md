@@ -28,9 +28,9 @@ The code is complete. These items need your accounts, your machine or your judgm
       With it, 0.90 gives 36.1 % hit rate and 0 / 60 near-miss FPs; that is the new
       default. Held-out check done 2026-12-21: 31 new pairs added, still 0 / 91 at 0.90.
 - [x] Set `AEGIS_CACHE_SIG_KEY` (random secret) in `.env`
-- [ ] Redis-down policy for the demo key (default: rate limit fails closed)
-- [ ] Public demo key (5 RPM, 20k tokens/day): after deploying, in the console's
-      Keys page (the admin API is not public on Render)
+- [x] Redis-down policy: rate limits fail closed (requests are refused, not unlimited)
+- [x] Demo key created on Render in the console's Keys page. It is not published: the
+      home page tells visitors to ask for a key
 - [x] Hand-check every pair in `benchmarks/cache_eval/dataset.jsonl` (the plan asks for this)
 
 ## Sprint 4 work only you can do
@@ -39,9 +39,16 @@ Hosting: free, no card (Render + Neon + Grafana Cloud), step by step in
 `docs/deploy-free.md`. The Oracle VM route (needs a card) still works with
 `deploy/docker-compose.prod.yml` if you get a VM later.
 
-- [ ] Run benchmarks 1–3 on your PC and fill every `[X]` in `benchmarks/RESULTS.md`
-- [ ] Push to GitHub (CI runs lint, tests, console, image builds)
-- [ ] Neon: project (Singapore), compute 0.25 CU, direct connection string
-- [ ] Render: New > Blueprint from the repo, paste the secrets, check `/actuator/health`
-- [ ] Grafana Cloud: Metrics Endpoint scrape with `AEGIS_METRICS_TOKEN`, import `aegis.json`
+- [x] Benchmarks 1–3 run and recorded in `benchmarks/RESULTS.md` (2026-12-22)
+- [ ] Optional: the last `[X]` values there (cache hit vs miss latency, Groq / Gemini time
+      to first token), and why throughput drops suddenly above 200 req/s
+- [ ] Gemini backup for `aegis-fast`: `gemini-2.5-flash-lite` now answers 404 for new
+      users (found 2026-12-22), so failover from Groq ends in an error. Google names
+      `gemini-3.5-flash-lite` as the replacement; it answered in a direct test
+- [x] Push to GitHub (CI runs lint, tests, console, image builds)
+- [x] Neon: project (Singapore), compute 0.25 CU, direct connection string
+- [x] Render: New > Blueprint from the repo, paste the secrets, check `/actuator/health`
+- [x] Grafana Cloud: Metrics Endpoint scrape with `AEGIS_METRICS_TOKEN`
+- [ ] Grafana Cloud: import the new `aegis.json` (shows small traffic) over the old one
+- [ ] GitHub "About" box: description, website, topics
 - [ ] Record the 2-minute demo video; update the resume bullets from RESULTS.md only

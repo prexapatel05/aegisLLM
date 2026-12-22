@@ -8,9 +8,9 @@
   "timezone": "browser",
   "schemaVersion": 39,
   "version": 1,
-  "refresh": "5s",
+  "refresh": "30s",
   "time": {
-    "from": "now-15m",
+    "from": "now-1h",
     "to": "now"
   },
   "templating": {
@@ -21,6 +21,40 @@
         "type": "datasource",
         "query": "prometheus",
         "hide": 0
+      },
+      {
+        "name": "window",
+        "label": "Look back",
+        "type": "custom",
+        "query": "1m,4m,15m,1h",
+        "current": {
+          "text": "4m",
+          "value": "4m",
+          "selected": true
+        },
+        "options": [
+          {
+            "text": "1m",
+            "value": "1m",
+            "selected": false
+          },
+          {
+            "text": "4m",
+            "value": "4m",
+            "selected": true
+          },
+          {
+            "text": "15m",
+            "value": "15m",
+            "selected": false
+          },
+          {
+            "text": "1h",
+            "value": "1h",
+            "selected": false
+          }
+        ],
+        "hide": 0
       }
     ]
   },
@@ -28,7 +62,8 @@
     {
       "id": 1,
       "type": "stat",
-      "title": "Requests / s",
+      "title": "Requests",
+      "description": "Counted since the gateway last started.",
       "datasource": {
         "type": "prometheus",
         "uid": "${ds}"
@@ -45,15 +80,16 @@
             "type": "prometheus",
             "uid": "${ds}"
           },
-          "expr": "sum(rate(aegis_request_seconds_count[$__rate_interval]))",
+          "expr": "sum(aegis_request_seconds_count) or 0 * sum(aegis_inflight_streams)",
           "legendFormat": "",
           "refId": "B"
         }
       ],
       "fieldConfig": {
         "defaults": {
-          "unit": "reqps",
-          "decimals": 1
+          "unit": "short",
+          "decimals": 0,
+          "noValue": "No traffic"
         },
         "overrides": []
       },
@@ -70,7 +106,8 @@
     {
       "id": 3,
       "type": "stat",
-      "title": "Success rate",
+      "title": "From the cache",
+      "description": "Counted since the gateway last started.",
       "datasource": {
         "type": "prometheus",
         "uid": "${ds}"
@@ -87,15 +124,16 @@
             "type": "prometheus",
             "uid": "${ds}"
           },
-          "expr": "sum(rate(aegis_request_seconds_count{status=~\"2..\"}[$__rate_interval])) / sum(rate(aegis_request_seconds_count[$__rate_interval]))",
+          "expr": "sum(aegis_request_seconds_count{cache=~\"HIT.*\"}) or 0 * sum(aegis_inflight_streams)",
           "legendFormat": "",
           "refId": "D"
         }
       ],
       "fieldConfig": {
         "defaults": {
-          "unit": "percentunit",
-          "decimals": 2
+          "unit": "short",
+          "decimals": 0,
+          "noValue": "No traffic"
         },
         "overrides": []
       },
@@ -112,7 +150,8 @@
     {
       "id": 5,
       "type": "stat",
-      "title": "Cache hit rate",
+      "title": "Over a limit",
+      "description": "Counted since the gateway last started.",
       "datasource": {
         "type": "prometheus",
         "uid": "${ds}"
@@ -129,15 +168,16 @@
             "type": "prometheus",
             "uid": "${ds}"
           },
-          "expr": "sum(rate(aegis_cache_results_total{result=~\"HIT.*\"}[$__rate_interval])) / sum(rate(aegis_cache_results_total{result!=\"BYPASS\"}[$__rate_interval]))",
+          "expr": "sum(aegis_ratelimit_rejections_total) or 0 * sum(aegis_inflight_streams)",
           "legendFormat": "",
           "refId": "F"
         }
       ],
       "fieldConfig": {
         "defaults": {
-          "unit": "percentunit",
-          "decimals": 1
+          "unit": "short",
+          "decimals": 0,
+          "noValue": "No traffic"
         },
         "overrides": []
       },
@@ -154,7 +194,8 @@
     {
       "id": 7,
       "type": "stat",
-      "title": "p99 overhead",
+      "title": "Failed",
+      "description": "Counted since the gateway last started.",
       "datasource": {
         "type": "prometheus",
         "uid": "${ds}"
@@ -171,15 +212,16 @@
             "type": "prometheus",
             "uid": "${ds}"
           },
-          "expr": "histogram_quantile(0.99, sum by (le) (rate(aegis_overhead_seconds_bucket[$__rate_interval])))",
+          "expr": "sum(aegis_request_seconds_count{status=~\"5..\"}) or 0 * sum(aegis_inflight_streams)",
           "legendFormat": "",
           "refId": "H"
         }
       ],
       "fieldConfig": {
         "defaults": {
-          "unit": "s",
-          "decimals": 4
+          "unit": "short",
+          "decimals": 0,
+          "noValue": "No traffic"
         },
         "overrides": []
       },
@@ -196,7 +238,8 @@
     {
       "id": 9,
       "type": "stat",
-      "title": "Event loop lag (max)",
+      "title": "Backup tried",
+      "description": "Counted since the gateway last started.",
       "datasource": {
         "type": "prometheus",
         "uid": "${ds}"
@@ -213,15 +256,16 @@
             "type": "prometheus",
             "uid": "${ds}"
           },
-          "expr": "max(aegis_event_loop_lag_seconds)",
+          "expr": "sum(aegis_failovers_total) or 0 * sum(aegis_inflight_streams)",
           "legendFormat": "",
           "refId": "J"
         }
       ],
       "fieldConfig": {
         "defaults": {
-          "unit": "s",
-          "decimals": 4
+          "unit": "short",
+          "decimals": 0,
+          "noValue": "No traffic"
         },
         "overrides": []
       },
@@ -238,7 +282,8 @@
     {
       "id": 11,
       "type": "stat",
-      "title": "Inflight streams",
+      "title": "Data masked",
+      "description": "Counted since the gateway last started.",
       "datasource": {
         "type": "prometheus",
         "uid": "${ds}"
@@ -255,7 +300,7 @@
             "type": "prometheus",
             "uid": "${ds}"
           },
-          "expr": "sum(aegis_inflight_streams)",
+          "expr": "sum(aegis_pii_masks_total) or 0 * sum(aegis_inflight_streams)",
           "legendFormat": "",
           "refId": "L"
         }
@@ -263,7 +308,8 @@
       "fieldConfig": {
         "defaults": {
           "unit": "short",
-          "decimals": 0
+          "decimals": 0,
+          "noValue": "No traffic"
         },
         "overrides": []
       },
@@ -278,7 +324,271 @@
       }
     },
     {
-      "id": 16,
+      "id": 13,
+      "type": "stat",
+      "title": "Requests / s",
+      "description": "",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 4,
+        "w": 4,
+        "h": 4
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${ds}"
+          },
+          "expr": "sum(rate(aegis_request_seconds_count[$window]))",
+          "legendFormat": "",
+          "refId": "N"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "reqps",
+          "decimals": 2,
+          "noValue": "No traffic"
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "colorMode": "value",
+        "graphMode": "area"
+      }
+    },
+    {
+      "id": 15,
+      "type": "stat",
+      "title": "Success rate",
+      "description": "",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "x": 4,
+        "y": 4,
+        "w": 4,
+        "h": 4
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${ds}"
+          },
+          "expr": "(sum(((aegis_request_seconds_count{status=~\"2..\"} unless aegis_request_seconds_count{status=~\"2..\"} offset $window) or increase(aegis_request_seconds_count{status=~\"2..\"}[$window]))) or 0 * sum(((aegis_request_seconds_count unless aegis_request_seconds_count offset $window) or increase(aegis_request_seconds_count[$window])))) / (sum(((aegis_request_seconds_count unless aegis_request_seconds_count offset $window) or increase(aegis_request_seconds_count[$window]))) > 0)",
+          "legendFormat": "",
+          "refId": "P"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percentunit",
+          "decimals": 2,
+          "noValue": "No traffic"
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "colorMode": "value",
+        "graphMode": "area"
+      }
+    },
+    {
+      "id": 17,
+      "type": "stat",
+      "title": "Cache hit rate",
+      "description": "",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "x": 8,
+        "y": 4,
+        "w": 4,
+        "h": 4
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${ds}"
+          },
+          "expr": "(sum(((aegis_cache_results_total{result=~\"HIT.*\"} unless aegis_cache_results_total{result=~\"HIT.*\"} offset $window) or increase(aegis_cache_results_total{result=~\"HIT.*\"}[$window]))) or 0 * sum(((aegis_cache_results_total{result!=\"BYPASS\"} unless aegis_cache_results_total{result!=\"BYPASS\"} offset $window) or increase(aegis_cache_results_total{result!=\"BYPASS\"}[$window])))) / (sum(((aegis_cache_results_total{result!=\"BYPASS\"} unless aegis_cache_results_total{result!=\"BYPASS\"} offset $window) or increase(aegis_cache_results_total{result!=\"BYPASS\"}[$window]))) > 0)",
+          "legendFormat": "",
+          "refId": "R"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percentunit",
+          "decimals": 1,
+          "noValue": "No traffic"
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "colorMode": "value",
+        "graphMode": "area"
+      }
+    },
+    {
+      "id": 19,
+      "type": "stat",
+      "title": "p99 overhead",
+      "description": "",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 4,
+        "w": 4,
+        "h": 4
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${ds}"
+          },
+          "expr": "histogram_quantile(0.99, sum by (le) (((aegis_overhead_seconds_bucket unless aegis_overhead_seconds_bucket offset $window) or increase(aegis_overhead_seconds_bucket[$window])))) >= 0",
+          "legendFormat": "",
+          "refId": "T"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s",
+          "decimals": 1,
+          "noValue": "No traffic"
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "colorMode": "value",
+        "graphMode": "area"
+      }
+    },
+    {
+      "id": 21,
+      "type": "stat",
+      "title": "Event loop lag (max)",
+      "description": "",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "x": 16,
+        "y": 4,
+        "w": 4,
+        "h": 4
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${ds}"
+          },
+          "expr": "max(aegis_event_loop_lag_seconds)",
+          "legendFormat": "",
+          "refId": "V"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s",
+          "decimals": 1,
+          "noValue": "No traffic"
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "colorMode": "value",
+        "graphMode": "area"
+      }
+    },
+    {
+      "id": 23,
+      "type": "stat",
+      "title": "Inflight streams",
+      "description": "",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "x": 20,
+        "y": 4,
+        "w": 4,
+        "h": 4
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${ds}"
+          },
+          "expr": "sum(aegis_inflight_streams)",
+          "legendFormat": "",
+          "refId": "X"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "decimals": 0,
+          "noValue": "No traffic"
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "colorMode": "value",
+        "graphMode": "area"
+      }
+    },
+    {
+      "id": 28,
       "type": "timeseries",
       "title": "Request latency p50 / p95 / p99",
       "description": "",
@@ -288,7 +598,7 @@
       },
       "gridPos": {
         "x": 0,
-        "y": 4,
+        "y": 8,
         "w": 12,
         "h": 8
       },
@@ -298,27 +608,27 @@
             "type": "prometheus",
             "uid": "${ds}"
           },
-          "expr": "histogram_quantile(0.5, sum by (le) (rate(aegis_request_seconds_bucket[$__rate_interval])))",
+          "expr": "histogram_quantile(0.5, sum by (le) (((aegis_request_seconds_bucket unless aegis_request_seconds_bucket offset $window) or increase(aegis_request_seconds_bucket[$window])))) >= 0",
           "legendFormat": "p50",
-          "refId": "M"
+          "refId": "Y"
         },
         {
           "datasource": {
             "type": "prometheus",
             "uid": "${ds}"
           },
-          "expr": "histogram_quantile(0.95, sum by (le) (rate(aegis_request_seconds_bucket[$__rate_interval])))",
+          "expr": "histogram_quantile(0.95, sum by (le) (((aegis_request_seconds_bucket unless aegis_request_seconds_bucket offset $window) or increase(aegis_request_seconds_bucket[$window])))) >= 0",
           "legendFormat": "p95",
-          "refId": "N"
+          "refId": "@"
         },
         {
           "datasource": {
             "type": "prometheus",
             "uid": "${ds}"
           },
-          "expr": "histogram_quantile(0.99, sum by (le) (rate(aegis_request_seconds_bucket[$__rate_interval])))",
+          "expr": "histogram_quantile(0.99, sum by (le) (((aegis_request_seconds_bucket unless aegis_request_seconds_bucket offset $window) or increase(aegis_request_seconds_bucket[$window])))) >= 0",
           "legendFormat": "p99",
-          "refId": "O"
+          "refId": "A"
         }
       ],
       "fieldConfig": {
@@ -342,7 +652,7 @@
       }
     },
     {
-      "id": 18,
+      "id": 30,
       "type": "timeseries",
       "title": "Time to first token p95 by provider",
       "description": "",
@@ -352,7 +662,7 @@
       },
       "gridPos": {
         "x": 12,
-        "y": 4,
+        "y": 8,
         "w": 12,
         "h": 8
       },
@@ -362,9 +672,9 @@
             "type": "prometheus",
             "uid": "${ds}"
           },
-          "expr": "histogram_quantile(0.95, sum by (le, provider) (rate(aegis_ttft_seconds_bucket[$__rate_interval])))",
+          "expr": "histogram_quantile(0.95, sum by (le, provider) (((aegis_ttft_seconds_bucket unless aegis_ttft_seconds_bucket offset $window) or increase(aegis_ttft_seconds_bucket[$window])))) >= 0",
           "legendFormat": "{{provider}}",
-          "refId": "Q"
+          "refId": "C"
         }
       ],
       "fieldConfig": {
@@ -388,17 +698,17 @@
       }
     },
     {
-      "id": 20,
+      "id": 32,
       "type": "timeseries",
-      "title": "Requests / s by status",
-      "description": "",
+      "title": "Requests by status",
+      "description": "Each point counts the events in the look-back window before it.",
       "datasource": {
         "type": "prometheus",
         "uid": "${ds}"
       },
       "gridPos": {
         "x": 0,
-        "y": 12,
+        "y": 16,
         "w": 12,
         "h": 8
       },
@@ -408,18 +718,19 @@
             "type": "prometheus",
             "uid": "${ds}"
           },
-          "expr": "sum by (status) (rate(aegis_request_seconds_count[$__rate_interval]))",
+          "expr": "sum by (status) (((aegis_request_seconds_count unless aegis_request_seconds_count offset $window) or increase(aegis_request_seconds_count[$window])))",
           "legendFormat": "{{status}}",
-          "refId": "S"
+          "refId": "E"
         }
       ],
       "fieldConfig": {
         "defaults": {
-          "unit": "reqps",
+          "unit": "short",
           "custom": {
             "lineWidth": 2,
             "fillOpacity": 8
-          }
+          },
+          "decimals": 0
         },
         "overrides": []
       },
@@ -434,17 +745,17 @@
       }
     },
     {
-      "id": 22,
+      "id": 34,
       "type": "timeseries",
-      "title": "Requests / s by provider",
-      "description": "",
+      "title": "Requests by provider",
+      "description": "Each point counts the events in the look-back window before it.",
       "datasource": {
         "type": "prometheus",
         "uid": "${ds}"
       },
       "gridPos": {
         "x": 12,
-        "y": 12,
+        "y": 16,
         "w": 12,
         "h": 8
       },
@@ -454,18 +765,19 @@
             "type": "prometheus",
             "uid": "${ds}"
           },
-          "expr": "sum by (provider) (rate(aegis_request_seconds_count[$__rate_interval]))",
+          "expr": "sum by (provider) (((aegis_request_seconds_count unless aegis_request_seconds_count offset $window) or increase(aegis_request_seconds_count[$window])))",
           "legendFormat": "{{provider}}",
-          "refId": "U"
+          "refId": "G"
         }
       ],
       "fieldConfig": {
         "defaults": {
-          "unit": "reqps",
+          "unit": "short",
           "custom": {
             "lineWidth": 2,
             "fillOpacity": 8
-          }
+          },
+          "decimals": 0
         },
         "overrides": []
       },
@@ -480,7 +792,7 @@
       }
     },
     {
-      "id": 23,
+      "id": 35,
       "type": "state-timeline",
       "title": "Circuit breaker state",
       "datasource": {
@@ -489,7 +801,7 @@
       },
       "gridPos": {
         "x": 0,
-        "y": 20,
+        "y": 24,
         "w": 12,
         "h": 8
       },
@@ -501,7 +813,7 @@
           },
           "expr": "max by (provider) (aegis_breaker_state)",
           "legendFormat": "{{provider}}",
-          "refId": "X"
+          "refId": "J"
         }
       ],
       "fieldConfig": {
@@ -543,17 +855,17 @@
       }
     },
     {
-      "id": 27,
+      "id": 39,
       "type": "timeseries",
       "title": "Upstream failures and failovers",
-      "description": "",
+      "description": "Each point counts the events in the look-back window before it.",
       "datasource": {
         "type": "prometheus",
         "uid": "${ds}"
       },
       "gridPos": {
         "x": 12,
-        "y": 20,
+        "y": 24,
         "w": 12,
         "h": 8
       },
@@ -563,27 +875,28 @@
             "type": "prometheus",
             "uid": "${ds}"
           },
-          "expr": "sum by (provider, kind) (rate(aegis_upstream_failures_total[$__rate_interval]))",
+          "expr": "sum by (provider, kind) (((aegis_upstream_failures_total unless aegis_upstream_failures_total offset $window) or increase(aegis_upstream_failures_total[$window])))",
           "legendFormat": "{{provider}} {{kind}}",
-          "refId": "Y"
+          "refId": "K"
         },
         {
           "datasource": {
             "type": "prometheus",
             "uid": "${ds}"
           },
-          "expr": "sum by (to) (rate(aegis_failovers_total[$__rate_interval]))",
+          "expr": "sum by (to) (((aegis_failovers_total unless aegis_failovers_total offset $window) or increase(aegis_failovers_total[$window])))",
           "legendFormat": "failover to {{to}}",
-          "refId": "@"
+          "refId": "L"
         }
       ],
       "fieldConfig": {
         "defaults": {
-          "unit": "ops",
+          "unit": "short",
           "custom": {
             "lineWidth": 2,
             "fillOpacity": 8
-          }
+          },
+          "decimals": 0
         },
         "overrides": []
       },
@@ -598,17 +911,17 @@
       }
     },
     {
-      "id": 31,
+      "id": 43,
       "type": "timeseries",
       "title": "Cache results",
-      "description": "",
+      "description": "Each point counts the events in the look-back window before it.",
       "datasource": {
         "type": "prometheus",
         "uid": "${ds}"
       },
       "gridPos": {
         "x": 0,
-        "y": 28,
+        "y": 32,
         "w": 12,
         "h": 8
       },
@@ -618,36 +931,37 @@
             "type": "prometheus",
             "uid": "${ds}"
           },
-          "expr": "sum by (result) (rate(aegis_cache_results_total[$__rate_interval]))",
+          "expr": "sum by (result) (((aegis_cache_results_total unless aegis_cache_results_total offset $window) or increase(aegis_cache_results_total[$window])))",
           "legendFormat": "{{result}}",
-          "refId": "B"
+          "refId": "N"
         },
         {
           "datasource": {
             "type": "prometheus",
             "uid": "${ds}"
           },
-          "expr": "sum by (reason) (rate(aegis_embed_skips_total[$__rate_interval]))",
+          "expr": "sum by (reason) (((aegis_embed_skips_total unless aegis_embed_skips_total offset $window) or increase(aegis_embed_skips_total[$window])))",
           "legendFormat": "embed skipped: {{reason}}",
-          "refId": "C"
+          "refId": "O"
         },
         {
           "datasource": {
             "type": "prometheus",
             "uid": "${ds}"
           },
-          "expr": "sum by (reason) (rate(aegis_cache_recheck_rejections_total[$__rate_interval]))",
+          "expr": "sum by (reason) (((aegis_cache_recheck_rejections_total unless aegis_cache_recheck_rejections_total offset $window) or increase(aegis_cache_recheck_rejections_total[$window])))",
           "legendFormat": "re-check rejected: {{reason}}",
-          "refId": "D"
+          "refId": "P"
         }
       ],
       "fieldConfig": {
         "defaults": {
-          "unit": "ops",
+          "unit": "short",
           "custom": {
             "lineWidth": 2,
             "fillOpacity": 8
-          }
+          },
+          "decimals": 0
         },
         "overrides": []
       },
@@ -662,17 +976,17 @@
       }
     },
     {
-      "id": 34,
+      "id": 46,
       "type": "timeseries",
       "title": "Rate-limit rejections and PII masks",
-      "description": "",
+      "description": "Each point counts the events in the look-back window before it.",
       "datasource": {
         "type": "prometheus",
         "uid": "${ds}"
       },
       "gridPos": {
         "x": 12,
-        "y": 28,
+        "y": 32,
         "w": 12,
         "h": 8
       },
@@ -682,27 +996,28 @@
             "type": "prometheus",
             "uid": "${ds}"
           },
-          "expr": "sum by (reason) (rate(aegis_ratelimit_rejections_total[$__rate_interval]))",
+          "expr": "sum by (reason) (((aegis_ratelimit_rejections_total unless aegis_ratelimit_rejections_total offset $window) or increase(aegis_ratelimit_rejections_total[$window])))",
           "legendFormat": "rejected: {{reason}}",
-          "refId": "F"
+          "refId": "R"
         },
         {
           "datasource": {
             "type": "prometheus",
             "uid": "${ds}"
           },
-          "expr": "sum by (type) (rate(aegis_pii_masks_total[$__rate_interval]))",
+          "expr": "sum by (type) (((aegis_pii_masks_total unless aegis_pii_masks_total offset $window) or increase(aegis_pii_masks_total[$window])))",
           "legendFormat": "masked: {{type}}",
-          "refId": "G"
+          "refId": "S"
         }
       ],
       "fieldConfig": {
         "defaults": {
-          "unit": "ops",
+          "unit": "short",
           "custom": {
             "lineWidth": 2,
             "fillOpacity": 8
-          }
+          },
+          "decimals": 0
         },
         "overrides": []
       },
@@ -717,7 +1032,7 @@
       }
     },
     {
-      "id": 37,
+      "id": 49,
       "type": "timeseries",
       "title": "Gateway overhead p50 / p99",
       "description": "Gateway time not spent waiting on the upstream",
@@ -727,7 +1042,7 @@
       },
       "gridPos": {
         "x": 0,
-        "y": 36,
+        "y": 40,
         "w": 12,
         "h": 8
       },
@@ -737,18 +1052,18 @@
             "type": "prometheus",
             "uid": "${ds}"
           },
-          "expr": "histogram_quantile(0.5, sum by (le) (rate(aegis_overhead_seconds_bucket[$__rate_interval])))",
+          "expr": "histogram_quantile(0.5, sum by (le) (((aegis_overhead_seconds_bucket unless aegis_overhead_seconds_bucket offset $window) or increase(aegis_overhead_seconds_bucket[$window])))) >= 0",
           "legendFormat": "p50",
-          "refId": "I"
+          "refId": "U"
         },
         {
           "datasource": {
             "type": "prometheus",
             "uid": "${ds}"
           },
-          "expr": "histogram_quantile(0.99, sum by (le) (rate(aegis_overhead_seconds_bucket[$__rate_interval])))",
+          "expr": "histogram_quantile(0.99, sum by (le) (((aegis_overhead_seconds_bucket unless aegis_overhead_seconds_bucket offset $window) or increase(aegis_overhead_seconds_bucket[$window])))) >= 0",
           "legendFormat": "p99",
-          "refId": "J"
+          "refId": "V"
         }
       ],
       "fieldConfig": {
@@ -772,7 +1087,7 @@
       }
     },
     {
-      "id": 39,
+      "id": 51,
       "type": "timeseries",
       "title": "Event loop lag per replica",
       "description": "Near 0 = nothing is blocking the event loop",
@@ -782,7 +1097,7 @@
       },
       "gridPos": {
         "x": 12,
-        "y": 36,
+        "y": 40,
         "w": 12,
         "h": 8
       },
@@ -794,7 +1109,7 @@
           },
           "expr": "aegis_event_loop_lag_seconds",
           "legendFormat": "{{instance}}",
-          "refId": "L"
+          "refId": "X"
         }
       ],
       "fieldConfig": {
@@ -818,7 +1133,7 @@
       }
     },
     {
-      "id": 44,
+      "id": 56,
       "type": "timeseries",
       "title": "Usage worker",
       "description": "",
@@ -828,7 +1143,7 @@
       },
       "gridPos": {
         "x": 0,
-        "y": 44,
+        "y": 48,
         "w": 12,
         "h": 8
       },
@@ -838,9 +1153,9 @@
             "type": "prometheus",
             "uid": "${ds}"
           },
-          "expr": "rate(aegis_worker_events_written_total[$__rate_interval])",
+          "expr": "rate(aegis_worker_events_written_total[$window])",
           "legendFormat": "written / s",
-          "refId": "N"
+          "refId": "@"
         },
         {
           "datasource": {
@@ -849,7 +1164,7 @@
           },
           "expr": "aegis_worker_pending_events",
           "legendFormat": "pending",
-          "refId": "O"
+          "refId": "A"
         },
         {
           "datasource": {
@@ -858,16 +1173,16 @@
           },
           "expr": "aegis_worker_stream_lag",
           "legendFormat": "not yet delivered",
-          "refId": "P"
+          "refId": "B"
         },
         {
           "datasource": {
             "type": "prometheus",
             "uid": "${ds}"
           },
-          "expr": "sum(rate(aegis_worker_events_dlq_total[$__rate_interval]))",
+          "expr": "sum(rate(aegis_worker_events_dlq_total[$window]))",
           "legendFormat": "DLQ / s",
-          "refId": "Q"
+          "refId": "C"
         }
       ],
       "fieldConfig": {
@@ -891,17 +1206,17 @@
       }
     },
     {
-      "id": 47,
+      "id": 59,
       "type": "timeseries",
-      "title": "Redis errors / lost usage events",
-      "description": "",
+      "title": "Redis errors and lost usage events",
+      "description": "Each point counts the events in the look-back window before it.",
       "datasource": {
         "type": "prometheus",
         "uid": "${ds}"
       },
       "gridPos": {
         "x": 12,
-        "y": 44,
+        "y": 48,
         "w": 12,
         "h": 8
       },
@@ -911,27 +1226,28 @@
             "type": "prometheus",
             "uid": "${ds}"
           },
-          "expr": "sum by (component) (rate(aegis_redis_errors_total[$__rate_interval]))",
+          "expr": "sum by (component) (((aegis_redis_errors_total unless aegis_redis_errors_total offset $window) or increase(aegis_redis_errors_total[$window])))",
           "legendFormat": "{{component}}",
-          "refId": "S"
+          "refId": "E"
         },
         {
           "datasource": {
             "type": "prometheus",
             "uid": "${ds}"
           },
-          "expr": "rate(aegis_usage_emit_failures_total[$__rate_interval])",
+          "expr": "sum(((aegis_usage_emit_failures_total unless aegis_usage_emit_failures_total offset $window) or increase(aegis_usage_emit_failures_total[$window])))",
           "legendFormat": "usage events lost",
-          "refId": "T"
+          "refId": "F"
         }
       ],
       "fieldConfig": {
         "defaults": {
-          "unit": "ops",
+          "unit": "short",
           "custom": {
             "lineWidth": 2,
             "fillOpacity": 8
-          }
+          },
+          "decimals": 0
         },
         "overrides": []
       },
